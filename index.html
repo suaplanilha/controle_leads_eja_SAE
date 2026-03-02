@@ -1,0 +1,4519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mestre EJA - Sistema de Gestão</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-weight='bold' fill='%230d47a1'>M</text></svg>">
+  
+  <!-- Vuetify CSS -->
+  <link href="https://unpkg.com/vuetify@3.5.1/dist/vuetify.min.css" rel="stylesheet">
+  <!-- Material Design Icons -->
+  <link href="https://unpkg.com/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body, #app {
+      width: 100%;
+      height: 100%;
+      font-family: 'Roboto', 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: #f4f6f9;
+    }
+
+    .app-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #063096 0%, #042284 100%);
+    }
+
+    .loader {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ✅ Skeleton loader pulse animation */
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    /* Sidebar gradient customizado */
+    .sidebar-gradient {
+      background: linear-gradient(180deg, #063096 0%, #042284 50%, #576ca6 100%);
+    }
+
+    /* Main gradient background */
+    .main-gradient {
+      background: linear-gradient(135deg, #063096 0%, #042284 40%, #576ca6 100%);
+      min-height: 100vh;
+    }
+
+    /* Menu item active indicator */
+    .menu-item-active {
+      background: rgba(255, 255, 255, 0.2) !important;
+      border-left: 4px solid #ffffff;
+      padding-left: calc(1rem - 4px);
+    }
+
+    /* Smooth transitions */
+    .transition-width {
+      transition: width 0.3s ease-in-out;
+    }
+
+    /* Scrollbar customizado */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .version-badge {
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .version-badge:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(6, 48, 150, 0.3);
+    }
+
+    /* Fade transitions */
+    .fade-enter-active, .fade-leave-active {
+      transition: opacity 0.3s ease;
+    }
+
+    .fade-enter-from, .fade-leave-to {
+      opacity: 0;
+    }
+
+    /* Flex utilities */
+    .d-flex {
+      display: flex;
+    }
+
+    .align-items-center {
+      align-items: center;
+    }
+
+    .justify-content-center {
+      justify-content: center;
+    }
+
+    .gap-2 {
+      gap: 0.5rem;
+    }
+
+    .w-full {
+      width: 100%;
+    }
+
+    .min-w-0 {
+      min-width: 0;
+    }
+
+    .text-white {
+      color: white;
+    }
+
+    .text-sm {
+      font-size: 0.875rem;
+    }
+
+    .text-xs {
+      font-size: 0.75rem;
+    }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .font-bold {
+      font-weight: bold;
+    }
+
+    .mb-4 {
+      margin-bottom: 1rem;
+    }
+
+    .mb-6 {
+      margin-bottom: 1.5rem;
+    }
+
+    .p-4 {
+      padding: 1rem;
+    }
+
+    .p-3 {
+      padding: 0.75rem;
+    }
+
+    .p-6 {
+      padding: 1.5rem;
+    }
+
+    .p-8 {
+      padding: 2rem;
+    }
+
+    .pb-20 {
+      padding-bottom: 5rem;
+    }
+
+    .px-8 {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+
+    .py-4 {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+
+    .border-b {
+      border-bottom: 1px solid;
+    }
+
+    .border-t {
+      border-top: 1px solid;
+    }
+
+    .border-white\/10 {
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .bg-white\/10 {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .bg-black\/30 {
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+
+    .text-white\/50 {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .text-white\/60 {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .text-white\/70 {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .hover\:text-white:hover {
+      color: white;
+    }
+
+    .hover\:bg-white\/10:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .rounded-full {
+      border-radius: 9999px;
+    }
+
+    .shadow-lg {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .object-cover {
+      object-fit: cover;
+    }
+
+    .flex-col {
+      flex-direction: column;
+    }
+
+    .absolute {
+      position: absolute;
+    }
+
+    .fixed {
+      position: fixed;
+    }
+
+    .top-0 {
+      top: 0;
+    }
+
+    .left-0 {
+      left: 0;
+    }
+
+    .bottom-0 {
+      bottom: 0;
+    }
+
+    .right-0 {
+      right: 0;
+    }
+
+    .h-screen {
+      height: 100vh;
+    }
+
+    .overflow-y-auto {
+      overflow-y: auto;
+    }
+
+    .z-40 {
+      z-index: 40;
+    }
+
+    .flex-1 {
+      flex: 1;
+    }
+
+    .flex-col {
+      flex-direction: column;
+    }
+
+    .space-y-2 > * + * {
+      margin-top: 0.5rem;
+    }
+
+    .transition-all {
+      transition: all;
+    }
+
+    .duration-300 {
+      transition-duration: 300ms;
+    }
+
+    /* Mobile sidebar backdrop */
+    .sidebar-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 35;
+    }
+
+    /* Sidebar slide/fade transition */
+    .sidebar-enter-active, .sidebar-leave-active {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .sidebar-enter-from, .sidebar-leave-to {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+
+    /* Split Screen Login Layout */
+    #app.login-page {
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #app.login-page > * {
+      height: 100%;
+      width: 100%;
+    }
+
+    .login-container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .login-left {
+      flex: 1;
+      background: linear-gradient(135deg, #063096 0%, #042284 40%, #576ca6 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-left::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: float 20s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -30px) scale(1.1); }
+    }
+
+    .login-branding {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: white;
+    }
+
+    .login-logo {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 1.5rem;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .login-logo img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .login-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .login-subtitle {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 1rem;
+    }
+
+    .login-message {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 300px;
+      line-height: 1.6;
+    }
+
+    .login-right {
+      flex: 1;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .login-form-container {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .login-form-title {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: #063096;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-form-subtitle {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 2rem;
+    }
+
+    /* Vuetify overrides para login */
+    .login-container .v-form {
+      width: 100%;
+    }
+
+    /* Responsive: Stack on mobile */
+    @media (max-width: 768px) {
+      .login-container {
+        flex-direction: column;
+      }
+
+      .login-left {
+        flex: 0 0 35vh;
+        padding: 1.5rem;
+      }
+
+      .login-right {
+        flex: 1;
+        padding: 1.5rem;
+      }
+
+      .login-title {
+        font-size: 2rem;
+      }
+
+      .login-logo {
+        width: 100px;
+        height: 100px;
+      }
+
+      .login-form-container {
+        max-width: 100%;
+      }
+    }
+
+    /* Dashboard header & filters styling */
+    .dashboard-header h1,
+    .dashboard-header p {
+      color: #ffffff;
+    }
+
+    .dashboard-filter .v-field__input,
+    .dashboard-filter .v-select__selection,
+    .dashboard-filter .v-select__selection-text,
+    .dashboard-filter .v-field__input input,
+    .dashboard-filter .v-label {
+      color: #ffffff !important;
+    }
+
+    .dashboard-filter .v-icon {
+      color: #ffffff !important;
+    }
+
+    .dashboard-filter .v-field--variant-outlined .v-field__outline__start,
+    .dashboard-filter .v-field--variant-outlined .v-field__outline__end,
+    .dashboard-filter .v-field--variant-outlined .v-field__outline__notch {
+      border-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .dashboard-filter .v-field {
+      background-color: rgba(255, 255, 255, 0.1) !important;
+      border-radius: 12px;
+    }
+
+    /* VSelect overlay menu styling (global) */
+    .v-overlay-container .v-list {
+      background-color: rgba(6, 48, 150, 0.85) !important;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .v-overlay-container .v-list-item-title,
+    .v-overlay-container .v-list-item-subtitle {
+      color: #ffffff !important;
+    }
+    .v-overlay-container .v-list-item--active .v-list-item-title {
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    /* Page Header - padrão global */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .page-header-title h1 {
+      color: #ffffff;
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .page-header-title p {
+      color: rgba(255,255,255,0.6);
+      margin-top: 0.25rem;
+      font-size: 0.95rem;
+    }
+    .page-header-filters {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .page-header-filters .v-field__input,
+    .page-header-filters .v-select__selection,
+    .page-header-filters .v-select__selection-text,
+    .page-header-filters .v-field__input input,
+    .page-header-filters .v-label,
+    .page-header-filters .v-icon {
+      color: #ffffff !important;
+    }
+    .page-header-filters .v-field--variant-outlined .v-field__outline__start,
+    .page-header-filters .v-field--variant-outlined .v-field__outline__end,
+    .page-header-filters .v-field--variant-outlined .v-field__outline__notch {
+      border-color: rgba(255, 255, 255, 0.3) !important;
+    }
+    .page-header-filters .v-field {
+      background-color: rgba(255, 255, 255, 0.1) !important;
+      border-radius: 12px;
+    }
+
+    /* Form Fields */
+    .form-field .v-field {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      border-top-width: 1px !important;
+      border-right-width: 1px !important;
+      border-bottom-width: 1px !important;
+      border-left-width: 1px !important;
+      border-top-style: solid !important;
+      border-right-style: solid !important;
+      border-bottom-style: solid !important;
+      border-left-style: solid !important;
+      border-top-color: rgba(255, 255, 255, 0.2) !important;
+      border-right-color: rgba(255, 255, 255, 0.2) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.2) !important;
+      border-left-color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .form-field .v-field__input,
+    .form-field .v-field__input input {
+      color: white !important;
+    }
+
+    .form-field .v-field__input::placeholder {
+      color: rgba(255, 255, 255, 0.4) !important;
+    }
+
+    .form-field .v-label {
+      color: rgba(255, 255, 255, 0.7) !important;
+    }
+
+    /* Search Field */
+    .search-field .v-field {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .search-field .v-field__input {
+      color: white !important;
+    }
+
+    .search-field .v-field__input::placeholder {
+      color: rgba(255, 255, 255, 0.4) !important;
+    }
+
+    /* Select Dropdown */
+    .v-overlay-container .v-list {
+      background: rgba(6, 48, 150, 0.85) !important;
+      backdrop-filter: blur(10px);
+    }
+
+    .v-overlay-container .v-list-item {
+      color: white !important;
+    }
+
+    .v-overlay-container .v-list-item:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .v-overlay-container .v-list-item--active {
+      background: rgba(255, 255, 255, 0.2) !important;
+      color: white !important;
+    }
+
+    /* ✅ Text Transform Utilities */
+    .text-upper {
+      text-transform: uppercase;
+    }
+
+    .text-upper-first {
+      text-transform: capitalize;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="app-loading">
+      <div class="loader"></div>
+    </div>
+  </div>
+
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3.4.15/dist/vue.global.prod.js"></script>
+  <!-- Vue Router 4 -->
+  <script src="https://unpkg.com/vue-router@4.2.5/dist/vue-router.global.prod.js"></script>
+  <!-- Vuetify 3 -->
+  <script src="https://unpkg.com/vuetify@3.5.1/dist/vuetify.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+  <script>
+    const { createApp, ref, computed, watch, onMounted, onUnmounted, reactive, h } = Vue;
+    const { createRouter, createWebHashHistory, useRoute, useRouter } = VueRouter;
+    const { createVuetify } = Vuetify;
+
+    // ============================================
+    // CONFIGURAÇÃO
+    // ============================================
+    const APP_VERSION = {
+      major: 2,
+      minor: 2,
+      patch: 0,
+      build: '20260118',
+      environment: 'production'
+    };
+
+    const VERSION_STRING = `${APP_VERSION.major}.${APP_VERSION.minor}.${APP_VERSION.patch}`;
+
+    // ============================================
+    // UTILITÁRIOS DE FORMATAÇÃO (VIEW-ONLY)
+    // ============================================
+    function formatarCPF(cpf) {
+      if (!cpf) return '';
+      const digits = cpf.replace(/\D/g, '').padStart(11, '0');
+      return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+    }
+
+    function formatarTelefoneBR(tel) {
+      if (!tel) return '';
+      const digits = tel.replace(/\D/g, '');
+
+      if (digits.length === 11) {
+        return digits.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+      }
+
+      if (digits.length === 10) {
+        return digits.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+      }
+
+      return tel;
+    }
+
+    function formatarDataBR(valor) {
+      if (!valor) return '';
+      const d = new Date(valor);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('pt-BR');
+    }
+
+    // ============================================
+    // GAS API WRAPPER
+    // ============================================
+    function callGAS(funcao, ...args) {
+      return new Promise((resolve, reject) => {
+        try {
+          if (typeof google === 'undefined' || !google.script) {
+            console.warn(`[GAS Mock] ${funcao}`, args);
+            const statusSeeds = [
+              { id: 'status-1', chave: 'NAO_ATENDE', nome: 'Nao atende', finaliza: false },
+              { id: 'status-2', chave: 'CONTATO', nome: 'Contato realizado', finaliza: false },
+              { id: 'status-3', chave: 'NUMERO_INCORRETO', nome: 'Numero incorreto', finaliza: true },
+              { id: 'status-4', chave: 'NAO_QUER_CONTATO', nome: 'Nao quer mais contato', finaliza: true }
+            ];
+            const situacaoSeeds = [
+              { id: 'sit-1', chave: 'AVALIANDO', nome: 'Avaliando', finaliza: false },
+              { id: 'sit-2', chave: 'MATRICULADO', nome: 'Matriculado', finaliza: true },
+              { id: 'sit-3', chave: 'FORA_DE_ESCOPO', nome: 'Fora de Escopo', finaliza: true }
+            ];
+            const formatoSeeds = [
+              { id: 'fmt-1', chave: 'ONLINE', nome: 'Online' },
+              { id: 'fmt-2', chave: 'PRESENCIAL', nome: 'Presencial' }
+            ];
+            const mockLeads = [
+              {
+                id: 'lead-1',
+                id_pessoa: 'p1',
+                polo_id: 'polo-1',
+                formato_id: 'fmt-1',
+                situacao_id: '',
+                usuario_responsavel: '',
+                tentativas_contato: 0,
+                status_chamada_atual_id: 'status-1',
+                bloqueado: false,
+                ultimo_contato_em: '',
+                observacao: 'Primeiro contato pendente',
+                pessoa: { id: 'p1', nome: 'Fulano Teste', telefone: '11999990000', email: 'teste@exemplo.com', cpf: '' }
+              },
+              {
+                id: 'lead-2',
+                id_pessoa: 'p2',
+                polo_id: 'polo-2',
+                formato_id: 'fmt-2',
+                situacao_id: 'sit-1',
+                usuario_responsavel: '1',
+                tentativas_contato: 2,
+                status_chamada_atual_id: 'status-2',
+                bloqueado: false,
+                ultimo_contato_em: '2026-01-10T12:00:00Z',
+                observacao: 'Em conversa',
+                pessoa: { id: 'p2', nome: 'Maria Teste', telefone: '11888887777', email: 'maria@exemplo.com', cpf: '' }
+              }
+            ];
+            const mockResponses = {
+              'autenticar': { sucesso: true, dados: { id: '1', nome: 'Usuário Teste', email: 'admin@mestreeja.com', perfil: 'admin', permissoes: ['dashboard', 'leads', 'pessoal', 'financeiro', 'relatorios', 'configuracoes'] }, erro: null },
+              'listarUsuarios': { sucesso: true, dados: [], erro: null },
+              'atualizarPermissoes': { sucesso: true, dados: null, erro: null },
+              'listarPolos': { sucesso: true, dados: [{ id: 'polo-1', polo: 'Polo Centro', nome: 'Polo Centro' }, { id: 'polo-2', polo: 'Polo Norte', nome: 'Polo Norte' }], erro: null },
+              'listarStatusChamada': { sucesso: true, dados: statusSeeds, erro: null },
+              'listarSituacoesLead': { sucesso: true, dados: situacaoSeeds, erro: null },
+              'listarFormatos': { sucesso: true, dados: formatoSeeds, erro: null },
+              'listarLeads': { sucesso: true, dados: mockLeads, erro: null },
+              'cadastrarLead': { sucesso: true, dados: { lead: mockLeads[0], pessoa: mockLeads[0].pessoa }, erro: null },
+              'registrarTentativaContato': { sucesso: true, dados: mockLeads[0], erro: null },
+              'registrarContatoRealizado': { sucesso: true, dados: mockLeads[1], erro: null },
+              'marcarNumeroIncorreto': { sucesso: true, dados: mockLeads[0], erro: null },
+              'marcarNaoQuerContato': { sucesso: true, dados: mockLeads[0], erro: null },
+              'atualizarSituacaoLead': { sucesso: true, dados: mockLeads[1], erro: null },
+              'obterCatalogosAcademicos': { 
+                sucesso: true, 
+                dados: {
+                  modalidades: [
+                    { id: 'mod-1', chave: 'FUNDAMENTAL', nome: 'Fundamental', valor_mensalidade: 150 },
+                    { id: 'mod-2', chave: 'MEDIO', nome: 'Médio', valor_mensalidade: 200 },
+                    { id: 'mod-3', chave: 'TECNICO', nome: 'Técnico', valor_mensalidade: 300 }
+                  ],
+                  series: [
+                    { id: 's1', valor: '1', nome: '1º Ano' },
+                    { id: 's2', valor: '2', nome: '2º Ano' },
+                    { id: 's3', valor: '3', nome: '3º Ano' },
+                    { id: 's4', valor: '4', nome: '4º Ano' },
+                    { id: 's5', valor: '5', nome: '5º Ano' },
+                    { id: 's6', valor: '6', nome: '6º Ano' },
+                    { id: 's7', valor: '7', nome: '7º Ano' },
+                    { id: 's8', valor: '8', nome: '8º Ano' },
+                    { id: 's9', valor: '9', nome: '9º Ano' }
+                  ],
+                  formas_pagamento: [
+                    { id: 'pag-1', chave: 'BOLETO', nome: 'Boleto' },
+                    { id: 'pag-2', chave: 'PIX', nome: 'PIX' },
+                    { id: 'pag-3', chave: 'CARTAO', nome: 'Cartão de Crédito' },
+                    { id: 'pag-4', chave: 'CREDITO', nome: 'Crédito em Conta' }
+                  ],
+                  status_matricula: [
+                    { id: 'st-1', valor: 'ATIVA', nome: 'Ativa' },
+                    { id: 'st-2', valor: 'SUSPENSA', nome: 'Suspensa' },
+                    { id: 'st-3', valor: 'FINALIZADA', nome: 'Finalizada' }
+                  ]
+                },
+                erro: null 
+              },
+              'orquestrarMatricula': { 
+                sucesso: true, 
+                dados: {
+                  aluno_id: 'alu-' + Math.random().toString(36).substr(2, 9),
+                  matricula_id: 'mat-' + Math.random().toString(36).substr(2, 9),
+                  contrato_id: 'con-' + Math.random().toString(36).substr(2, 9),
+                  lead_atualizado: { ...mockLeads[1], situacao_id: 'sit-2' },
+                  tempo_ms: 245
+                },
+                erro: null 
+              }
+            };
+            resolve(mockResponses[funcao] || { sucesso: true, dados: [], erro: null });
+            return;
+          }
+
+          google.script.run
+            .withSuccessHandler((resultado) => {
+              console.log(`[GAS.${funcao}] Resposta:`, resultado);
+              resolve(resultado || { sucesso: true, dados: [] });
+            })
+            .withFailureHandler((erro) => {
+              console.error(`Erro ao chamar ${funcao}:`, erro);
+              reject(new Error(erro));
+            })
+            [funcao](...args);
+        } catch (erro) {
+          console.error(`Erro ao chamar ${funcao}:`, erro);
+          reject(erro);
+        }
+      });
+    }
+
+    // ============================================
+    // STATE MANAGEMENT
+    // ============================================
+    const snackbarState = reactive({
+      visible: false,
+      message: '',
+      color: 'info',
+      timeout: 3000
+    });
+
+    const authState = reactive({
+      usuario: null,
+      loading: false,
+      error: null
+    });
+
+    // ========== METADADOS (cache 1x por sessão) ==========
+    const metadataState = reactive({
+      metaLoaded: false,
+      loading: false,
+      statusLista: [],
+      situacoesLista: [],
+      formatosLista: [],
+      polosLista: []
+    });
+
+    // ========== LEADS (cache com TTL inteligente) ==========
+    const leadsState = reactive({
+      leads: [],
+      loading: false,
+      error: null,
+      lastLoadTime: null,
+      cacheTTL: 5 * 60 * 1000, // 5 minutos em ms
+      isCacheValid: false
+    });
+
+    const sidebarState = reactive({
+      collapsed: true,
+      visible: true,
+      isMobile: false,
+      hovering: false
+    });
+
+    // ========== HELPER: Validar cache de leads ==========
+    const isLeadsCacheValid = () => {
+      if (!leadsState.isCacheValid || leadsState.leads.length === 0) return false;
+      const agora = Date.now();
+      return (agora - leadsState.lastLoadTime) < leadsState.cacheTTL;
+    };
+
+    // ============================================
+    // COMPOSABLES
+    // ============================================
+    const useSnackbar = () => {
+      const show = (msg, clr = 'info', time = 3000) => {
+        snackbarState.message = msg;
+        snackbarState.color = clr;
+        snackbarState.timeout = time;
+        snackbarState.visible = true;
+      };
+      return {
+        state: snackbarState,
+        show,
+        showSuccess: (msg, time = 3000) => show(msg, 'success', time),
+        showError: (msg, time = 5000) => show(msg, 'error', time),
+        showWarning: (msg, time = 4000) => show(msg, 'warning', time),
+        showInfo: (msg, time = 3000) => show(msg, 'info', time),
+        hide: () => { snackbarState.visible = false; }
+      };
+    };
+
+    // Função para fazer hash SHA256
+    const sha256 = async (texto) => {
+      const buffer = new TextEncoder().encode(texto);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      return hashHex;
+    };
+
+    // Função para converter hex para base64
+    const hexToBase64 = (hexString) => {
+      const bytes = new Uint8Array(hexString.length / 2);
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = parseInt(hexString.substr(i * 2, 2), 16);
+      }
+      return btoa(String.fromCharCode.apply(null, bytes));
+    };
+
+    const useAuth = () => {
+      const carregarUsuarioLocal = () => {
+        try {
+          const usuarioSalvo = localStorage.getItem('usuario_logado');
+          if (usuarioSalvo) authState.usuario = JSON.parse(usuarioSalvo);
+        } catch (e) {
+          console.error('Erro ao carregar usuário local:', e);
+        }
+      };
+
+      const login = async (email, senha) => {
+        authState.loading = true;
+        authState.error = null;
+        try {
+          // Gerar hash da senha em SHA256
+          const hashSha256 = await sha256(senha);
+          // Converter para base64
+          const senhaHash = hexToBase64(hashSha256);
+          
+          // Chamar função GAS para autenticar
+          const resultado = await callGAS('autenticar', email, senhaHash);
+          
+          if (resultado.sucesso) {
+            authState.usuario = resultado.dados;
+            localStorage.setItem('usuario_logado', JSON.stringify(authState.usuario));
+            authState.loading = false;
+            return true;
+          } else {
+            authState.error = resultado.erro;
+            authState.loading = false;
+            return false;
+          }
+        } catch (error) {
+          authState.error = 'Erro na autenticação: ' + error.message;
+          authState.loading = false;
+          return false;
+        }
+      };
+
+      const logout = () => {
+        authState.usuario = null;
+        localStorage.removeItem('usuario_logado');
+      };
+
+      const temPermissao = (pagina) => {
+        if (!authState.usuario) return false;
+        if (authState.usuario.perfil === 'admin') return true;
+        return authState.usuario.permissoes && authState.usuario.permissoes.includes(pagina);
+      };
+
+      const verificarSessao = async () => {
+        carregarUsuarioLocal();
+      };
+
+      return {
+        state: authState,
+        usuario: computed(() => authState.usuario),
+        isAuthenticated: computed(() => !!authState.usuario),
+        login,
+        logout,
+        verificarSessao,
+        temPermissao
+      };
+    };
+
+    // ============================================
+    // COMPOSABLE: CACHE DE METADADOS (1x por sessão)
+    // ============================================
+    const useMetadata = () => {
+      const carregarMetadados = async () => {
+        // Se já carregou, não carrega de novo
+        if (metadataState.metaLoaded) {
+          return {
+            sucesso: true,
+            dados: {
+              polos: metadataState.polosLista,
+              status: metadataState.statusLista,
+              situacoes: metadataState.situacoesLista,
+              formatos: metadataState.formatosLista
+            }
+          };
+        }
+
+        metadataState.loading = true;
+        try {
+          const [resPolos, resStatus, resSituacao, resFormatos] = await Promise.all([
+            callGAS('listarPolos'),
+            callGAS('listarStatusChamada'),
+            callGAS('listarSituacoesLead'),
+            callGAS('listarFormatos')
+          ]);
+
+          if (resPolos.sucesso) metadataState.polosLista = resPolos.dados || [];
+          if (resStatus.sucesso) metadataState.statusLista = resStatus.dados || [];
+          if (resSituacao.sucesso) metadataState.situacoesLista = resSituacao.dados || [];
+          if (resFormatos.sucesso) metadataState.formatosLista = resFormatos.dados || [];
+
+          metadataState.metaLoaded = true;
+          metadataState.loading = false;
+
+          return { sucesso: true, dados: {
+            polos: metadataState.polosLista,
+            status: metadataState.statusLista,
+            situacoes: metadataState.situacoesLista,
+            formatos: metadataState.formatosLista
+          }};
+        } catch (error) {
+          metadataState.loading = false;
+          return { sucesso: false, erro: error.message };
+        }
+      };
+
+      return {
+        state: metadataState,
+        carregarMetadados,
+        polos: computed(() => metadataState.polosLista),
+        status: computed(() => metadataState.statusLista),
+        situacoes: computed(() => metadataState.situacoesLista),
+        formatos: computed(() => metadataState.formatosLista)
+      };
+    };
+
+    // ============================================
+    // COMPOSABLE: CACHE DE LEADS COM TTL DINÂMICO
+    // ============================================
+    const useLeadsCached = () => {
+      // ✅ TTL DINÂMICO: admin=30min, consultor=5min
+      const getTTLPorPerfil = () => {
+        const perfil = authState.usuario?.perfil;
+        if (perfil === 'admin') {
+          return 30 * 60 * 1000; // 30 minutos para admin (dados mais estáveis)
+        }
+        return 5 * 60 * 1000; // 5 minutos para consultor (dados mais voláteis)
+      };
+
+      // Atualizar TTL quando usuário mudar
+      leadsState.cacheTTL = getTTLPorPerfil();
+
+      const carregarLeads = async (forcarRefresh = false) => {
+        // Se cache é válido e não está forçando refresh, usa cache
+        if (!forcarRefresh && isLeadsCacheValid()) {
+          return { sucesso: true, dados: leadsState.leads };
+        }
+
+        leadsState.loading = true;
+        leadsState.error = null;
+        try {
+          const resultado = await callGAS('listarLeads', { apenasAtivos: true });
+          if (!resultado.sucesso) throw new Error(resultado.erro || 'Erro ao listar leads');
+
+          const uid = authState.usuario?.id || null;
+          let filtrados = resultado.dados.filter(l => 
+            !uid || !l.usuario_responsavel || l.usuario_responsavel === uid
+          );
+
+          // ✅ FILTRO: Ocultar leads MATRICULADO e DESCARTADO (operação comercial encerrada)
+          // 🎯 IDs das situações terminais (MATRICULADO=1, DESCARTADO=2 - ajustar conforme banco)
+          const situacoesTerminais = [1, 2]; // MATRICULADO, DESCARTADO
+          filtrados = filtrados.filter(l => !situacoesTerminais.includes(l.situacao_id));
+
+          leadsState.leads = filtrados;
+          leadsState.lastLoadTime = Date.now();
+          leadsState.isCacheValid = true;
+          leadsState.loading = false;
+
+          return { sucesso: true, dados: filtrados };
+        } catch (error) {
+          leadsState.error = error.message;
+          leadsState.loading = false;
+          return { sucesso: false, erro: error.message };
+        }
+      };
+
+      const invalidarCache = () => {
+        leadsState.isCacheValid = false;
+        leadsState.lastLoadTime = null;
+      };
+
+      const adicionarLeadAoCache = (lead) => {
+        if (!leadsState.leads.find(l => l.id === lead.id)) {
+          leadsState.leads.push(lead);
+        }
+      };
+
+      // ✅ SYNC INCREMENTAL: Busca apenas deltas desde timestamp
+      const syncLeads = async () => {
+        leadsState.loading = true;
+        leadsState.error = null;
+        try {
+          const sinceTimestamp = leadsState.lastLoadTime 
+            ? new Date(leadsState.lastLoadTime).toISOString()
+            : new Date(Date.now() - 60 * 1000).toISOString(); // Default: últimos 60s
+
+          const resultado = await callGAS('orquestrarLeads', 
+            {
+              acoes: [{ tipo: 'sync', since: sinceTimestamp }],
+              flags: { enableOrq: true }
+            },
+            authState.usuario?.id || null
+          );
+
+          if (resultado.sucesso && resultado.dados.sync) {
+            const syncData = resultado.dados.sync;
+            
+            // Merge com cache existente: atualizar leads que mudaram
+            const syncIds = new Set(syncData.leads.map(l => l.id));
+            leadsState.leads = leadsState.leads.filter(l => !syncIds.has(l.id));
+            leadsState.leads.push(...syncData.leads);
+            
+            leadsState.lastLoadTime = Date.now();
+            leadsState.isCacheValid = true;
+            leadsState.loading = false;
+            
+            return { sucesso: true, dados: syncData };
+          } else {
+            throw new Error(resultado.erro || 'Erro ao sincronizar');
+          }
+        } catch (error) {
+          leadsState.error = error.message;
+          leadsState.loading = false;
+          return { sucesso: false, erro: error.message };
+        }
+      };
+
+      return {
+        state: leadsState,
+        carregarLeads,
+        syncLeads, // ✅ Novo método
+        invalidarCache,
+        adicionarLeadAoCache,
+        isCacheValid: computed(() => isLeadsCacheValid()),
+        leads: computed(() => leadsState.leads)
+      };
+    };
+
+    // ============================================
+    // COMPOSABLE: CACHE DOMÍNIO ACADÊMICO
+    // ============================================
+    const academicoState = reactive({
+      alunos: [],
+      matriculas: [],
+      contratos: [],
+      catalagos: { modalidades: [], series: [], formas_pagamento: [] },
+      loading: false,
+      error: null,
+      lastLoadTime: null,
+      cacheTTL: 5 * 60 * 1000, // 5min (consultor), 30min (admin)
+      isCacheValid: false
+    });
+
+    const useAcademico = () => {
+      // ✅ TTL DINÂMICO: admin=30min, consultor=5min
+      const getTTLPorPerfil = () => {
+        const usuario = authState.usuario;
+        if (!usuario) return 5 * 60 * 1000;
+        return usuario.perfil === 'admin' ? 30 * 60 * 1000 : 5 * 60 * 1000;
+      };
+
+      academicoState.cacheTTL = getTTLPorPerfil();
+
+      // Validar cache
+      const isAcademicoCacheValid = () => {
+        if (!academicoState.isCacheValid) return false;
+        if (!academicoState.lastLoadTime) return false;
+        const agora = Date.now();
+        const diff = agora - academicoState.lastLoadTime;
+        return diff < academicoState.cacheTTL;
+      };
+
+      // Carregar catálogos (1x por sessão)
+      const carregarCatalogos = async () => {
+        try {
+          const resultado = await callGAS('obterCatalogosAcademicos');
+          if (resultado.sucesso) {
+            academicoState.catalagos = resultado.dados;
+          } else {
+            throw new Error(resultado.erro || 'Erro ao carregar catálogos');
+          }
+        } catch (error) {
+          academicoState.error = error.message;
+          console.error('❌ Erro ao carregar catálogos acadêmicos:', error);
+        }
+      };
+
+      // Carregar alunos com cache
+      const carregarAlunos = async (forcarRefresh = false) => {
+        if (!forcarRefresh && isAcademicoCacheValid()) {
+          return { sucesso: true, dados: academicoState.alunos };
+        }
+
+        academicoState.loading = true;
+        academicoState.error = null;
+        try {
+          const resultado = await callGAS('listarAlunos', {}, authState.usuario?.id || null);
+          if (resultado.sucesso) {
+            academicoState.alunos = resultado.dados;
+            academicoState.lastLoadTime = Date.now();
+            academicoState.isCacheValid = true;
+            return { sucesso: true, dados: resultado.dados };
+          } else {
+            throw new Error(resultado.erro || 'Erro ao carregar alunos');
+          }
+        } catch (error) {
+          academicoState.error = error.message;
+          return { sucesso: false, erro: error.message };
+        } finally {
+          academicoState.loading = false;
+        }
+      };
+
+      // Carregar matrículas com cache
+      const carregarMatriculas = async (forcarRefresh = false) => {
+        if (!forcarRefresh && isAcademicoCacheValid()) {
+          return { sucesso: true, dados: academicoState.matriculas };
+        }
+
+        academicoState.loading = true;
+        academicoState.error = null;
+        try {
+          const resultado = await callGAS('listarMatriculas', {});
+          if (resultado.sucesso) {
+            academicoState.matriculas = resultado.dados;
+            academicoState.lastLoadTime = Date.now();
+            academicoState.isCacheValid = true;
+            return { sucesso: true, dados: resultado.dados };
+          } else {
+            throw new Error(resultado.erro || 'Erro ao carregar matrículas');
+          }
+        } catch (error) {
+          academicoState.error = error.message;
+          return { sucesso: false, erro: error.message };
+        } finally {
+          academicoState.loading = false;
+        }
+      };
+
+      // Carregar contratos com cache
+      const carregarContratos = async (forcarRefresh = false) => {
+        if (!forcarRefresh && isAcademicoCacheValid()) {
+          return { sucesso: true, dados: academicoState.contratos };
+        }
+
+        academicoState.loading = true;
+        academicoState.error = null;
+        try {
+          const resultado = await callGAS('listarContratosFinanceiros', {});
+          if (resultado.sucesso) {
+            academicoState.contratos = resultado.dados;
+            academicoState.lastLoadTime = Date.now();
+            academicoState.isCacheValid = true;
+            return { sucesso: true, dados: resultado.dados };
+          } else {
+            throw new Error(resultado.erro || 'Erro ao carregar contratos');
+          }
+        } catch (error) {
+          academicoState.error = error.message;
+          return { sucesso: false, erro: error.message };
+        } finally {
+          academicoState.loading = false;
+        }
+      };
+
+      // Invalidar cache
+      const invalidarCache = () => {
+        academicoState.isCacheValid = false;
+        academicoState.lastLoadTime = null;
+      };
+
+      // Matricular lead (orquestrador transacional)
+      const matricularLead = async (leadId, dadosMatricula, usuarioId) => {
+        try {
+          const payload = {
+            lead_id: leadId,
+            ...dadosMatricula
+          };
+
+          const resultado = await callGAS('orquestrarMatricula', payload, usuarioId || authState.usuario?.id || '');
+
+          if (resultado.sucesso) {
+            // Invalidar caches de leads e acadêmico
+            invalidarCache();
+            if (typeof leadsCached?.invalidarCache === 'function') {
+              leadsCached.invalidarCache();
+            }
+            return { sucesso: true, dados: resultado.dados };
+          } else {
+            throw new Error(resultado.erro || 'Erro ao matricular');
+          }
+        } catch (error) {
+          return { sucesso: false, erro: error.message };
+        }
+      };
+
+      return {
+        state: academicoState,
+        carregarCatalogos,
+        carregarAlunos,
+        carregarMatriculas,
+        carregarContratos,
+        invalidarCache,
+        matricularLead,
+        isCacheValid: computed(() => isAcademicoCacheValid()),
+        alunos: computed(() => academicoState.alunos),
+        matriculas: computed(() => academicoState.matriculas),
+        contratos: computed(() => academicoState.contratos)
+      };
+    };
+
+    // ============================================
+    // COMPONENTES
+    // ============================================
+    
+    const VersionBadge = {
+      template: `
+        <v-chip color="success" size="small" rounded="pill" class="version-badge">
+          <v-icon left size="small">mdi-tag</v-icon>
+          v{{ VERSION_STRING }}
+        </v-chip>
+      `,
+      setup() {
+        return { VERSION_STRING };
+      }
+    };
+
+    const PageHeader = {
+      template: `
+        <div class="page-header">
+          <div class="page-header-title">
+            <h1>{{ title }}</h1>
+            <p v-if="subtitle">{{ subtitle }}</p>
+          </div>
+          <div class="page-header-filters">
+            <slot name="filters"></slot>
+          </div>
+        </div>
+      `,
+      props: {
+        title: { type: String, required: true },
+        subtitle: { type: String, default: '' }
+      }
+    };
+
+    // ============================================
+    // MODAIS GENÉRICOS (framework)
+    // ============================================
+    
+    // Estado global dos modais
+    const modalState = reactive({
+      confirmacao: {
+        aberto: false,
+        titulo: '',
+        mensagem: '',
+        loading: false,
+        callback: null,
+        botaoPrimario: 'Confirmar',
+        botaoSecundario: 'Cancelar'
+      },
+      observacao: {
+        aberto: false,
+        titulo: '',
+        placeholder: '',
+        loading: false,
+        callback: null,
+        valor: ''
+      },
+      selecao: {
+        aberto: false,
+        titulo: '',
+        opcoes: [],
+        loading: false,
+        callback: null,
+        selecionado: null
+      }
+    });
+
+    // Composable para gerenciar modais
+    const useModaisGenerico = () => {
+      const abrirConfirmacao = (config) => {
+        Object.assign(modalState.confirmacao, {
+          aberto: true,
+          titulo: config.titulo || 'Confirmar ação',
+          mensagem: config.mensagem || '',
+          loading: false,
+          callback: config.callback,
+          botaoPrimario: config.botaoPrimario || 'Confirmar',
+          botaoSecundario: config.botaoSecundario || 'Cancelar'
+        });
+      };
+
+      const fecharConfirmacao = () => {
+        modalState.confirmacao.aberto = false;
+        modalState.confirmacao.callback = null;
+      };
+
+      const confirmarConfirmacao = async () => {
+        if (modalState.confirmacao.loading || !modalState.confirmacao.callback) return;
+        modalState.confirmacao.loading = true;
+        try {
+          await modalState.confirmacao.callback();
+        } catch (error) {
+          console.error('Erro em confirmacao:', error);
+        } finally {
+          modalState.confirmacao.loading = false;
+          fecharConfirmacao();
+        }
+      };
+
+      const abrirObservacao = (config) => {
+        Object.assign(modalState.observacao, {
+          aberto: true,
+          titulo: config.titulo || 'Adicionar observação',
+          placeholder: config.placeholder || 'Digite sua observação...',
+          loading: false,
+          callback: config.callback,
+          valor: ''
+        });
+      };
+
+      const fecharObservacao = () => {
+        modalState.observacao.aberto = false;
+        modalState.observacao.callback = null;
+        modalState.observacao.valor = '';
+      };
+
+      const confirmarObservacao = async () => {
+        if (modalState.observacao.loading || !modalState.observacao.callback) return;
+        modalState.observacao.loading = true;
+        try {
+          await modalState.observacao.callback(modalState.observacao.valor);
+        } catch (error) {
+          console.error('Erro em observacao:', error);
+        } finally {
+          modalState.observacao.loading = false;
+          fecharObservacao();
+        }
+      };
+
+      const abrirSelecao = (config) => {
+        Object.assign(modalState.selecao, {
+          aberto: true,
+          titulo: config.titulo || 'Selecione uma opção',
+          opcoes: config.opcoes || [],
+          loading: false,
+          callback: config.callback,
+          selecionado: null
+        });
+      };
+
+      const fecharSelecao = () => {
+        modalState.selecao.aberto = false;
+        modalState.selecao.callback = null;
+        modalState.selecao.selecionado = null;
+      };
+
+      const confirmarSelecao = async () => {
+        if (modalState.selecao.loading || !modalState.selecao.callback || !modalState.selecao.selecionado) return;
+        modalState.selecao.loading = true;
+        try {
+          await modalState.selecao.callback(modalState.selecao.selecionado);
+        } catch (error) {
+          console.error('Erro em selecao:', error);
+        } finally {
+          modalState.selecao.loading = false;
+          fecharSelecao();
+        }
+      };
+
+      return {
+        modalState,
+        abrirConfirmacao, fecharConfirmacao, confirmarConfirmacao,
+        abrirObservacao, fecharObservacao, confirmarObservacao,
+        abrirSelecao, fecharSelecao, confirmarSelecao
+      };
+    };
+
+    // COMPONENTE: Modal Confirmação
+    const ModalConfirmacao = {
+      template: `
+        <v-dialog v-model="modal.confirmacao.aberto" width="500" rounded="xl">
+          <v-card style="background: linear-gradient(135deg, #063096 0%, #042284 100%); border: 1px solid rgba(255,255,255,0.2);" rounded="xl">
+            <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+              <h2 style="color: white; font-size: 1.25rem; font-weight: bold; margin: 0;">
+                {{ modal.confirmacao.titulo }}
+              </h2>
+            </div>
+            <div style="padding: 1.5rem;">
+              <p style="color: rgba(255,255,255,0.8); margin: 0; line-height: 1.5;">
+                {{ modal.confirmacao.mensagem }}
+              </p>
+            </div>
+            <div style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 1rem;">
+              <v-btn
+                @click="fecharConfirmacao()"
+                variant="outlined"
+                :disabled="modal.confirmacao.loading"
+                style="flex: 1; color: white; border-color: rgba(255,255,255,0.2);"
+              >
+                {{ modal.confirmacao.botaoSecundario }}
+              </v-btn>
+              <v-btn
+                @click="confirmarConfirmacao()"
+                :loading="modal.confirmacao.loading"
+                :disabled="modal.confirmacao.loading"
+                style="flex: 1; background: rgba(76, 175, 80, 0.2); color: #4CAF50;"
+              >
+                {{ modal.confirmacao.botaoPrimario }}
+              </v-btn>
+            </div>
+          </v-card>
+        </v-dialog>
+      `,
+      setup() {
+        const { modalState, fecharConfirmacao, confirmarConfirmacao } = useModaisGenerico();
+        return { modal: modalState, fecharConfirmacao, confirmarConfirmacao };
+      }
+    };
+
+    // COMPONENTE: Modal Observação
+    const ModalObservacao = {
+      template: `
+        <v-dialog v-model="modal.observacao.aberto" width="500" rounded="xl">
+          <v-card style="background: linear-gradient(135deg, #063096 0%, #042284 100%); border: 1px solid rgba(255,255,255,0.2);" rounded="xl">
+            <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+              <h2 style="color: white; font-size: 1.25rem; font-weight: bold; margin: 0;">
+                {{ modal.observacao.titulo }}
+              </h2>
+            </div>
+            <div style="padding: 1.5rem;">
+              <textarea
+                v-model="modal.observacao.valor"
+                :placeholder="modal.observacao.placeholder"
+                style="
+                  display: flex;
+                  width: 100%;
+                  border-radius: 0.5rem;
+                  border: 1px solid rgba(255, 255, 255, 0.2);
+                  padding: 0.75rem;
+                  font-size: 0.875rem;
+                  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                  background-color: rgba(255, 255, 255, 0.05);
+                  color: white;
+                  min-height: 100px;
+                  font-family: inherit;
+                  resize: none;
+                  transition: border-color 0.2s ease, background-color 0.2s ease;
+                "
+                @focus="$event.target.style.borderColor = 'rgba(255, 255, 255, 0.4)'; $event.target.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';"
+                @blur="$event.target.style.borderColor = 'rgba(255, 255, 255, 0.2)'; $event.target.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';"
+                :disabled="modal.observacao.loading"
+              ></textarea>
+            </div>
+            <div style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 1rem;">
+              <v-btn
+                @click="fecharObservacao()"
+                variant="outlined"
+                :disabled="modal.observacao.loading"
+                style="flex: 1; color: white; border-color: rgba(255,255,255,0.2);"
+              >
+                Cancelar
+              </v-btn>
+              <v-btn
+                @click="confirmarObservacao()"
+                :loading="modal.observacao.loading"
+                :disabled="modal.observacao.loading"
+                style="flex: 1; background: rgba(76, 175, 80, 0.2); color: #4CAF50;"
+              >
+                Confirmar
+              </v-btn>
+            </div>
+          </v-card>
+        </v-dialog>
+      `,
+      setup() {
+        const { modalState, fecharObservacao, confirmarObservacao } = useModaisGenerico();
+        return { modal: modalState, fecharObservacao, confirmarObservacao };
+      }
+    };
+
+    // COMPONENTE: Modal Seleção
+    const ModalSelecao = {
+      template: `
+        <v-dialog v-model="modal.selecao.aberto" width="500" rounded="xl">
+          <v-card style="background: linear-gradient(135deg, #063096 0%, #042284 100%); border: 1px solid rgba(255,255,255,0.2);" rounded="xl">
+            <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+              <h2 style="color: white; font-size: 1.25rem; font-weight: bold; margin: 0;">
+                {{ modal.selecao.titulo }}
+              </h2>
+            </div>
+            <div style="padding: 0;">
+              <div v-for="opcao in modal.selecao.opcoes" :key="opcao.id" 
+                @click="modal.selecao.selecionado = opcao"
+                style="
+                  padding: 1rem 1.5rem;
+                  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                  cursor: pointer;
+                  display: flex;
+                  align-items: center;
+                  gap: 1rem;
+                  transition: background-color 0.2s;
+                "
+                :style="modal.selecao.selecionado?.id === opcao.id ? 'background-color: rgba(76, 175, 80, 0.1);' : 'background-color: rgba(255,255,255,0.02);'"
+                @mouseover="$event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)'"
+                @mouseout="$event.currentTarget.style.backgroundColor = modal.selecao.selecionado?.id === opcao.id ? 'rgba(76, 175, 80, 0.1)' : 'rgba(255,255,255,0.02)'"
+              >
+                <div style="
+                  width: 1.25rem;
+                  height: 1.25rem;
+                  border-radius: 50%;
+                  border: 2px solid rgba(255, 255, 255, 0.3);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  transition: all 0.2s;
+                  flex-shrink: 0;
+                "
+                :style="modal.selecao.selecionado?.id === opcao.id ? {
+                  backgroundColor: 'rgba(76, 175, 80, 0.3)',
+                  borderColor: 'rgba(76, 175, 80, 0.6)'
+                } : {}"
+                >
+                  <div v-if="modal.selecao.selecionado?.id === opcao.id"
+                    style="width: 0.5rem; height: 0.5rem; background: #4CAF50; border-radius: 50%;"
+                  ></div>
+                </div>
+                <div>
+                  <div style="color: white; font-weight: 500; margin-bottom: 0.25rem;">
+                    {{ opcao.titulo }}
+                  </div>
+                  <div style="color: rgba(255,255,255,0.5); font-size: 0.875rem;">
+                    {{ opcao.descricao }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 1rem;">
+              <v-btn
+                @click="fecharSelecao()"
+                variant="outlined"
+                :disabled="modal.selecao.loading"
+                style="flex: 1; color: white; border-color: rgba(255,255,255,0.2);"
+              >
+                Cancelar
+              </v-btn>
+              <v-btn
+                @click="confirmarSelecao()"
+                :loading="modal.selecao.loading"
+                :disabled="modal.selecao.loading || !modal.selecao.selecionado"
+                style="flex: 1; background: rgba(76, 175, 80, 0.2); color: #4CAF50;"
+              >
+                Selecionar
+              </v-btn>
+            </div>
+          </v-card>
+        </v-dialog>
+      `,
+      setup() {
+        const { modalState, fecharSelecao, confirmarSelecao } = useModaisGenerico();
+        return { modal: modalState, fecharSelecao, confirmarSelecao };
+      }
+    };
+
+    const Sidebar = {
+      template: `
+        <div 
+          :style="{ width: (sidebarState.collapsed && !sidebarState.hovering) ? '80px' : '280px' }"
+          class="sidebar-gradient transition-width fixed left-0 top-0 h-screen z-40 d-flex flex-col shadow-lg"
+          tabindex="0"
+          @mouseenter="sidebarState.hovering = true"
+          @mouseleave="sidebarState.hovering = false"
+          @focusin="sidebarState.hovering = true"
+          @focusout="sidebarState.hovering = false"
+        >
+          <div class="p-4 d-flex align-items-center justify-content-between border-b border-white/10" style="padding-top: 1.5rem; padding-bottom: 1.5rem;">
+            <div class="w-full d-flex flex-col align-items-center" style="gap: 0.75rem; transition: all 0.3s ease;">
+              <v-avatar 
+                :size="(!sidebarState.collapsed || sidebarState.hovering) ? '96' : '64'"
+                class="border border-white/30" 
+                style="background-color: #ffffff; transition: all 0.3s ease;"
+              >
+                <img src="https://i.ibb.co/JWDgyCTq/perfil-mestre-eja.png" alt="Mestre EJA" referrerpolicy="no-referrer" style="width: 100%; height: 100%; object-fit: cover;" />
+              </v-avatar>
+              <div v-if="!sidebarState.collapsed || sidebarState.hovering" class="text-center min-w-0" style="transition: all 0.3s ease;">
+                <h1 class="text-white font-bold text-sm truncate">Mestre EJA </h1>
+              
+              </div>
+            </div>
+            
+            <v-btn
+              icon
+              size="small"
+              variant="text"
+              title="Expandir/Colapsar"
+              aria-label="Expandir ou colapsar menu"
+              @click="sidebarState.collapsed = !sidebarState.collapsed"
+              class="text-white/70"
+            >
+              <v-icon>{{ sidebarState.collapsed ? 'mdi-chevron-right' : 'mdi-chevron-left' }}</v-icon>
+            </v-btn>
+          </div>
+
+          <nav class="flex-1 py-6 px-3 space-y-2 overflow-y-auto">
+            <div
+              v-for="item in menuItems"
+              :key="item.page"
+              :title="item.name"
+              :aria-label="item.name"
+              @click.stop="$router.push(item.path)"
+              :class="{ 'menu-item-active': currentPage === item.page }"
+              class="d-flex align-items-center text-white/70 hover:bg-white/10 transition-all duration-300"
+              style="padding: 0.75rem; border-radius: 12px; cursor: pointer; gap: 0.75rem; user-select: none;"
+            >
+              <v-icon :icon="item.icon" size="20" style="flex-shrink: 0;" />
+              <div v-if="!sidebarState.collapsed || sidebarState.hovering" class="font-medium text-sm" style="flex-grow: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;">{{ item.name }}</div>
+              <div v-if="currentPage === item.page && (!sidebarState.collapsed || sidebarState.hovering)" style="width: 8px; height: 8px; border-radius: 50%; background-color: white; flex-shrink: 0;"></div>
+            </div>
+          </nav>
+
+          <div class="p-3 border-t border-white/10">
+            <v-btn block variant="text" class="text-white/70" @click="handleLogout">
+              <v-icon left size="20">mdi-logout</v-icon>
+              <div v-if="!sidebarState.collapsed" class="text-sm">Sair</div>
+            </v-btn>
+          </div>
+        </div>
+      `,
+      setup() {
+        const route = useRoute();
+        const router = useRouter();
+        const auth = useAuth();
+        const snackbar = useSnackbar();
+
+        const currentPage = computed(() => route.name || 'Dashboard');
+
+        const menuItems = [
+          { name: 'Dashboard', icon: 'mdi-view-dashboard', page: 'Dashboard', path: '/' },
+          { name: 'Leads', icon: 'mdi-account-multiple', page: 'Leads', path: '/leads' },
+          { name: 'Acadêmico', icon: 'mdi-school', page: 'Academico', path: '/academico' },
+          { name: 'Pessoal', icon: 'mdi-account-cog', page: 'Pessoal', path: '/pessoal' },
+          { name: 'Financeiro', icon: 'mdi-cash', page: 'Financeiro', path: '/financeiro' },
+          { name: 'Relatórios', icon: 'mdi-file-chart', page: 'Relatorios', path: '/relatorios' },
+          { name: 'Configurações', icon: 'mdi-cog', page: 'Configuracoes', path: '/configuracoes' }
+        ];
+
+        function handleLogout() {
+          auth.logout();
+          snackbar.showInfo('Logout realizado');
+          router.push('/login');
+        }
+
+        return { sidebarState, menuItems, currentPage, handleLogout };
+      }
+    };
+
+    const AppLayout = {
+      template: `
+        <div class="main-gradient min-h-screen">
+          <Transition name="sidebar">
+            <Sidebar v-if="!sidebarState.isMobile || sidebarState.visible" />
+          </Transition>
+          <Transition name="fade">
+            <div v-if="sidebarState.isMobile && sidebarState.visible" class="sidebar-backdrop" @click="sidebarState.visible = false"></div>
+          </Transition>
+          
+          <main :style="{ marginLeft: sidebarState.isMobile ? '0' : (sidebarState.collapsed ? '80px' : '280px') }" class="transition-all duration-300 min-h-screen pb-20">
+            <v-btn
+              v-if="sidebarState.isMobile"
+              icon
+              class="bg-black/30 text-white"
+              title="Menu"
+              aria-label="Abrir menu"
+              style="position: fixed; top: 12px; left: 12px; z-index: 50;"
+              @click="sidebarState.visible = !sidebarState.visible"
+            >
+              <v-icon>mdi-menu</v-icon>
+            </v-btn>
+            <div class="p-6">
+              <slot />
+            </div>
+
+            <footer 
+              :style="{ left: sidebarState.isMobile ? '0' : (sidebarState.collapsed ? '80px' : '280px') }"
+              class="fixed bottom-0 right-0 py-4 d-flex align-items-center justify-content-center gap-2 border-t border-white/10 bg-black/30 transition-all duration-300 px-8"
+            >
+              <img 
+                :src="apolloSrc"
+                alt="Studio Apolo"
+                referrerpolicy="no-referrer"
+                @error="onApolloError"
+                style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;"
+              />
+              <span class="text-white/60 text-sm">@2025 Studio Apolo</span>
+              <v-spacer />
+              <VersionBadge />
+            </footer>
+          </main>
+        </div>
+      `,
+      components: { Sidebar, VersionBadge },
+      setup() {
+        const apolloSrc = Vue.ref('https://i.ibb.co/6761Tsbd/perfil-apollo-erp.png');
+        function onApolloError() {
+          apolloSrc.value = 'https://i.ibb.co/fzmny0tc/perfil-apollo-erp.png';
+        }
+
+        function updateMobile() {
+          const isMobile = window.innerWidth < 992; // md breakpoint
+          sidebarState.isMobile = isMobile;
+          sidebarState.visible = !isMobile; // hidden by default on mobile
+        }
+        Vue.onMounted(() => {
+          updateMobile();
+          window.addEventListener('resize', updateMobile);
+        });
+        Vue.onUnmounted(() => {
+          window.removeEventListener('resize', updateMobile);
+        });
+
+        return { sidebarState, apolloSrc, onApolloError };
+      }
+    };
+
+    const LoginView = {
+      template: `
+        <div style="display: flex; height: 100vh; width: 100%; overflow: hidden;">
+          <!-- Left Panel: Branding (50%) -->
+          <div style="flex: 1; background: linear-gradient(135deg, #063096 0%, #042284 40%, #576ca6 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; color: white; text-align: center;">
+            <div style="max-width: 400px;">
+              <img :src="logoSrc" alt="Mestre EJA" referrerpolicy="no-referrer" @error="onLogoError" style="width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 1.5rem; border: 3px solid rgba(255,255,255,0.3); object-fit: cover; display: block; background-color: #ffffff; padding: 8px;" />
+              <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.5px;">Mestre EJA</h1>
+              <p style="font-size: 1rem; color: rgba(255,255,255,0.9); margin-bottom: 1rem;">Bem-vindo!</p>
+      
+            </div>
+          </div>
+
+          <!-- Right Panel: Form (50%) -->
+          <div style="flex: 1; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem;">
+            <div style="width: 100%; max-width: 360px;">
+              <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="font-size: 1.75rem; font-weight: 600; color: #063096; margin-bottom: 0.5rem;">Entrar</h2>
+                <p style="color: #666; font-size: 0.95rem;">Acesse sua conta</p>
+              </div>
+
+              <v-form @submit.prevent="handleLogin">
+                <v-text-field 
+                  v-model="email" 
+                  label="E-mail" 
+                  type="email" 
+                  prepend-inner-icon="mdi-email" 
+                  rounded="lg" 
+                  variant="outlined" 
+                  :disabled="loading"
+                  class="mb-4"
+                  required
+                />
+                
+                <v-text-field 
+                  v-model="senha" 
+                  label="Senha" 
+                  :type="showPassword ? 'text' : 'password'" 
+                  prepend-inner-icon="mdi-lock" 
+                  :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'" 
+                  @click:append-inner="showPassword = !showPassword" 
+                  rounded="lg" 
+                  variant="outlined" 
+                  :disabled="loading"
+                  class="mb-4"
+                  required
+                />
+                
+                <v-alert v-if="error" type="error" rounded="lg" class="mb-4">{{ error }}</v-alert>
+                
+                <v-btn 
+                  type="submit" 
+                  color="primary" 
+                  block 
+                  size="large" 
+                  rounded="xl" 
+                  elevation="2" 
+                  :loading="loading"
+                >
+                  <v-icon left>mdi-login</v-icon>
+                  Entrar
+                </v-btn>
+              </v-form>
+
+              <div style="text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e0e0e0;">
+                <VersionBadge />
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+      components: { VersionBadge },
+      setup() {
+        const router = useRouter();
+        const snackbar = useSnackbar();
+        const auth = useAuth();
+        const email = ref('');
+        const senha = ref('');
+        const showPassword = ref(false);
+        const error = ref('');
+        const loading = computed(() => authState.loading);
+
+        async function handleLogin() {
+          error.value = '';
+          const sucesso = await auth.login(email.value, senha.value);
+          if (sucesso) {
+            snackbar.showSuccess('Login realizado com sucesso!');
+            router.push('/dashboard');
+          } else {
+            error.value = authState.error || 'Credenciais inválidas';
+          }
+        }
+
+        // Logo com fallback
+        const logoSrc = ref('https://i.ibb.co/JWDgyCTq/perfil-mestre-eja.png');
+        const onLogoError = () => {
+          console.warn('Erro ao carregar logo, usando fallback');
+        };
+
+        return { email, senha, showPassword, loading, error, handleLogin, logoSrc, onLogoError };
+      }
+    };
+
+    const DashboardView = {
+      template: `
+        <AppLayout>
+          <!-- Header padrão -->
+          <PageHeader title="Dashboard" subtitle="Visão geral do sistema EJA">
+            <template #filters>
+              <v-select
+                v-model="mesAtual"
+                :items="meses"
+                label="Mês"
+                variant="outlined"
+                density="compact"
+                prepend-icon="mdi-calendar"
+                hide-details
+                style="width: 220px;"
+              />
+              <v-select
+                v-model="colaborador"
+                :items="colaboradores"
+                label="Colaborador"
+                variant="outlined"
+                density="compact"
+                prepend-icon="mdi-filter"
+                hide-details
+                style="width: 220px;"
+              />
+            </template>
+          </PageHeader>
+
+            <!-- Meta Anual Card -->
+            <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(124,150,195,0.3) 0%, rgba(218,190,204,0.3) 100%); border: 1px solid rgba(255,255,255,0.2); margin-bottom: 2rem;">
+              <v-card-text class="pa-6">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center;">
+                  <div style="padding: 0.75rem; border-radius: 0.75rem; background: rgba(255,255,255,0.1);">
+                    <v-icon color="white" icon="mdi-target"></v-icon>
+                  </div>
+                  <h2 style="color: white; font-weight: 600; font-size: 1.25rem; margin: 0;">Meta Anual 2026</h2>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                  <!-- Meta Total -->
+                  <div style="padding: 1rem; border-radius: 0.75rem; background: rgba(255,255,255,0.05); text-align: center;">
+                    <p style="color: rgba(255,255,255,0.6); font-size: 0.875rem; margin-bottom: 0.5rem;">Meta Total</p>
+                    <p style="color: white; font-size: 1.875rem; font-weight: bold; margin: 0;">{{ mockData.metaAnual.total.toLocaleString() }}</p>
+                    <p style="color: rgba(255,255,255,0.5); font-size: 0.875rem; margin-top: 0.5rem;">Matrículas</p>
+                  </div>
+
+                  <!-- Realizado -->
+                  <div style="padding: 1rem; border-radius: 0.75rem; background: rgba(40,167,69,0.2); text-align: center;">
+                    <p style="color: rgb(92, 184, 92); font-size: 0.875rem; margin-bottom: 0.5rem;">Realizado</p>
+                    <p style="color: rgb(92, 184, 92); font-size: 1.875rem; font-weight: bold; margin: 0;">{{ mockData.metaAnual.realizado.toLocaleString() }}</p>
+                    <p style="color: rgba(92, 184, 92, 0.7); font-size: 0.875rem; margin-top: 0.5rem;">{{ ((mockData.metaAnual.realizado / mockData.metaAnual.total) * 100).toFixed(1) }}% da meta</p>
+                  </div>
+
+                  <!-- Gap -->
+                  <div style="padding: 1rem; border-radius: 0.75rem; background: rgba(220,53,69,0.2); text-align: center;">
+                    <p style="color: rgb(242, 112, 112); font-size: 0.875rem; margin-bottom: 0.5rem;">Gap</p>
+                    <p style="color: rgb(242, 112, 112); font-size: 1.875rem; font-weight: bold; margin: 0;">{{ mockData.metaAnual.gap.toLocaleString() }}</p>
+                    <p style="color: rgba(242, 112, 112, 0.7); font-size: 0.875rem; margin-top: 0.5rem;">Faltam para a meta</p>
+                  </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div>
+                  <div style="height: 0.75rem; background: rgba(255,255,255,0.1); border-radius: 9999px; overflow: hidden;">
+                    <div 
+                      :style="{ width: ((mockData.metaAnual.realizado / mockData.metaAnual.total) * 100) + '%', transition: 'width 0.5s ease' }"
+                      style="height: 100%; background: linear-gradient(90deg, rgb(92, 184, 92) 0%, rgb(120, 188, 120) 100%); border-radius: 9999px;"
+                    ></div>
+                  </div>
+                </div>
+              </v-card-text>
+            </v-card>
+          </div>
+
+          <!-- KPI Cards - Principal (2 colunas) -->
+          <v-row class="mb-6">
+            <v-col cols="12" sm="6" md="6">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(6, 48, 150, 0.8) 0%, rgba(4, 34, 132, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-4" style="text-align: center;">
+                  <v-icon color="white" size="40" class="mb-2">mdi-cash</v-icon>
+                  <div style="color: white; font-size: 1.75rem; font-weight: bold;">R$ {{ mockData.receitaTotal.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) }}</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-top: 0.5rem;">Receita Total EJA</div>
+                  <div style="color: rgba(40, 167, 69, 0.9); font-size: 0.75rem; margin-top: 0.25rem;">↑ +12.5%</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" sm="6" md="6">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.8) 0%, rgba(251, 140, 0, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-4" style="text-align: center;">
+                  <v-icon color="white" size="40" class="mb-2">mdi-file-document</v-icon>
+                  <div style="color: white; font-size: 1.75rem; font-weight: bold;">{{ mockData.boletosVencer }}</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-top: 0.5rem;">Boletos a Vencer</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+
+          <!-- KPI Cards - Secundários (4 colunas) -->
+          <v-row class="mb-6">
+            <v-col cols="12" sm="6" md="3">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(87, 108, 166, 0.8) 0%, rgba(124, 150, 195, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-4" style="text-align: center;">
+                  <v-icon color="white" size="40" class="mb-2">mdi-account-multiple</v-icon>
+                  <div style="color: white; font-size: 1.75rem; font-weight: bold;">{{ mockData.totalLeads.toLocaleString() }}</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-top: 0.5rem;">Total de Leads</div>
+                  <div style="color: rgba(40, 167, 69, 0.9); font-size: 0.75rem; margin-top: 0.25rem;">↑ +8.3%</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" sm="6" md="3">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(40, 167, 69, 0.8) 0%, rgba(56, 185, 92, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-4" style="text-align: center;">
+                  <v-icon color="white" size="40" class="mb-2">mdi-school</v-icon>
+                  <div style="color: white; font-size: 1.75rem; font-weight: bold;">{{ mockData.matriculados }}</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-top: 0.5rem;">Matriculados</div>
+                  <div style="color: rgba(255,255,255, 0.9); font-size: 0.75rem; margin-top: 0.25rem;">↑ +15.2%</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" sm="6" md="3">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(218, 190, 204, 0.8) 0%, rgba(124, 150, 195, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-4">
+                  <v-icon color="white" size="40" class="mb-2">mdi-chart-pie</v-icon>
+                  <h4 style="color: rgba(255,255,255,0.7); font-size: 0.75rem; margin-top: 0.5rem; margin-bottom: 0.75rem; text-transform: uppercase;">Matrículas por Segmento</h4>
+                  <div style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; color: white;">
+                      <span>Ensino Médio:</span>
+                      <span style="font-weight: 600;">{{ mockData.porSegmento[1].value }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; color: white;">
+                      <span>Fundamental:</span>
+                      <span style="font-weight: 600;">{{ mockData.porSegmento[0].value }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; color: white;">
+                      <span>Ens. Médio + Fund.:</span>
+                      <span style="font-weight: 600;">{{ mockData.porSegmento[2].value }}</span>
+                    </div>
+                  </div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" sm="6" md="3">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.8) 0%, rgba(251, 140, 0, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-4" style="text-align: center;">
+                  <v-icon color="white" size="40" class="mb-2">mdi-phone</v-icon>
+                  <div style="color: white; font-size: 1.75rem; font-weight: bold;">76%</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-top: 0.5rem;">Taxa de Contato</div>
+                  <div style="color: rgba(255,255,255, 0.9); font-size: 0.75rem; margin-top: 0.25rem;">↑ +3.2%</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+
+          <!-- Nova Seção de Cards (Leads, Matriculados, Conversão) -->
+          <v-row class="mb-6">
+            <v-col cols="12" sm="6" md="4">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(6, 48, 150, 0.8) 0%, rgba(4, 34, 132, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-6" style="text-align: center;">
+                  <v-icon color="white" size="48" class="mb-3">mdi-arrow-down-bold</v-icon>
+                  <div style="color: white; font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">{{ mockData.totalLeads.toLocaleString() }}</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.95rem; font-weight: 500;">Leads</div>
+                  <div style="color: rgba(40, 167, 69, 0.9); font-size: 0.75rem; margin-top: 0.5rem;">↑ +8.3%</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" sm="6" md="4">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(40, 167, 69, 0.8) 0%, rgba(56, 185, 92, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-6" style="text-align: center;">
+                  <v-icon color="white" size="48" class="mb-3">mdi-graduation-cap</v-icon>
+                  <div style="color: white; font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">{{ mockData.matriculados.toLocaleString() }}</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.95rem; font-weight: 500;">Matriculados</div>
+                  <div style="color: rgba(255,255,255, 0.9); font-size: 0.75rem; margin-top: 0.5rem;">↑ +15.2%</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" sm="6" md="4">
+              <v-card rounded="xl" style="background: linear-gradient(135deg, rgba(87, 108, 166, 0.8) 0%, rgba(124, 150, 195, 0.8) 100%); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-6" style="text-align: center;">
+                  <v-icon color="white" size="48" class="mb-3">mdi-chart-line-variant</v-icon>
+                  <div style="color: white; font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">66%</div>
+                  <div style="color: rgba(255,255,255,0.7); font-size: 0.95rem; font-weight: 500;">Conversão</div>
+                  <div style="color: rgba(40, 167, 69, 0.9); font-size: 0.75rem; margin-top: 0.5rem;">↑ +4.1%</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+
+          <!-- Charts: Funil e Desempenho Colaborador lado a lado -->
+          <v-row class="mb-6">
+            <v-col cols="12" md="6">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-4">
+                  <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                    <v-icon color="white" size="24">mdi-chart-pie</v-icon>
+                    <h3 style="color: white; font-weight: 600; margin: 0;">Situação dos Leads (Funil)</h3>
+                  </div>
+                  <canvas ref="chartFunil" style="height: 280px; max-height: 280px;"></canvas>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" md="6">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <v-card-text class="pa-6">
+                  <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center;">
+                    <div style="padding: 0.75rem; border-radius: 0.75rem; background: rgba(255,255,255,0.1);">
+                      <v-icon color="white" icon="mdi-trending-up"></v-icon>
+                    </div>
+                    <h2 style="color: white; font-weight: 600; font-size: 1.25rem; margin: 0;">Desempenho Colaborador</h2>
+                  </div>
+
+                  <div style="display: flex; flex-direction: column; gap: 1rem; max-height: 280px; overflow-y: auto;">
+                    <div v-for="(colab, idx) in mockData.desempenhoColaborador.slice(0, 3)" :key="idx" style="display: flex; gap: 1rem; align-items: center;">
+                      <span style="color: rgba(255,255,255,0.6); width: 2rem; text-align: center; font-weight: 600;">{{ idx + 1 }}º</span>
+                      <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                          <span style="color: white; font-weight: 500; font-size: 0.875rem;">{{ colab.name }}</span>
+                          <span style="color: rgba(255,255,255,0.7); font-size: 0.75rem;">{{ colab.matriculas }}</span>
+                        </div>
+                        <div style="height: 0.35rem; background: rgba(255,255,255,0.1); border-radius: 9999px; overflow: hidden;">
+                          <div 
+                            :style="{ 
+                              width: (colab.matriculas / 150) * 100 + '%',
+                              background: ['linear-gradient(90deg, rgb(124,150,195) 0%, rgb(87,108,166) 100%)',
+                                          'linear-gradient(90deg, rgb(6,48,150) 0%, rgb(4,34,132) 100%)',
+                                          'linear-gradient(90deg, rgb(87,108,166) 0%, rgb(124,150,195) 100%)'][idx],
+                              transition: 'width 0.8s ease',
+                              height: '100%',
+                              borderRadius: '9999px'
+                            }"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+        </AppLayout>
+      `,
+      components: { AppLayout, PageHeader },
+      setup() {
+        const mesAtual = ref('Agosto');
+        const colaborador = ref('Todos');
+        
+        const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto'];
+        const colaboradores = ['Todos', 'Maria Silva', 'João Santos', 'Ana Costa', 'Pedro Lima', 'Carla Souza'];
+
+        const mockData = reactive({
+          metaAnual: { total: 1500, realizado: 847, gap: 653 },
+          receitaTotal: 425680.50,
+          boletosVencer: 23,
+          totalLeads: 1284,
+          matriculados: 847,
+          
+          leadsPorMes: [
+            { name: 'Jan', leads: 120, matriculas: 85 },
+            { name: 'Fev', leads: 145, matriculas: 92 },
+            { name: 'Mar', leads: 178, matriculas: 110 },
+            { name: 'Abr', leads: 156, matriculas: 98 },
+            { name: 'Mai', leads: 189, matriculas: 125 },
+            { name: 'Jun', leads: 167, matriculas: 105 },
+            { name: 'Jul', leads: 198, matriculas: 132 },
+            { name: 'Ago', leads: 131, matriculas: 100 },
+          ],
+          
+          porSegmento: [
+            { name: 'Fundamental', value: 320 },
+            { name: 'Médio', value: 427 },
+            { name: 'Técnico', value: 100 },
+          ],
+          
+          conversaoPorMes: [
+            { name: 'Jan', taxa: 71 },
+            { name: 'Fev', taxa: 63 },
+            { name: 'Mar', taxa: 62 },
+            { name: 'Abr', taxa: 63 },
+            { name: 'Mai', taxa: 66 },
+            { name: 'Jun', taxa: 63 },
+            { name: 'Jul', taxa: 67 },
+            { name: 'Ago', taxa: 76 },
+          ],
+          
+          desempenhoColaborador: [
+            { name: 'Maria Silva', matriculas: 145 },
+            { name: 'João Santos', matriculas: 132 },
+            { name: 'Ana Costa', matriculas: 128 },
+            { name: 'Pedro Lima', matriculas: 115 },
+            { name: 'Carla Souza', matriculas: 98 },
+          ],
+          
+          funilLeads: [
+            { name: 'Novos', value: 450 },
+            { name: 'Contactados', value: 380 },
+            { name: 'Em Negociação', value: 254 },
+            { name: 'Matriculados', value: 200 },
+          ],
+        });
+
+        // Canvas refs (Vue)
+        const chartFunil = ref(null);
+
+        let chartsInstances = {};
+
+        const criarCharts = () => {
+          if (!chartFunil.value) {
+            console.warn('Ref de canvas não disponível ainda');
+            return;
+          }
+
+          const canvasFunil = chartFunil.value;
+
+          // Cores do tema
+          const primaryColor = 'rgb(6, 48, 150)';
+          const successColor = 'rgb(40, 167, 69)';
+          const warningColor = 'rgb(255, 193, 7)';
+          const infoColor = 'rgb(87, 108, 166)';
+
+          // Chart Funil (Pie)
+          chartsInstances.chartFunil = new Chart(canvasFunil, {
+            type: 'doughnut',
+            data: {
+              labels: mockData.funilLeads.map(d => d.name),
+              datasets: [{
+                data: mockData.funilLeads.map(d => d.value),
+                backgroundColor: [primaryColor, infoColor, warningColor, successColor],
+                borderColor: ['rgba(255,255,255,0.2)'],
+                borderWidth: 2,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { color: 'rgba(255,255,255,0.8)' } } }
+            }
+          });
+        };
+
+        onMounted(() => {
+          setTimeout(() => {
+            criarCharts();
+          }, 100);
+        });
+
+        onUnmounted(() => {
+          try {
+            Object.values(chartsInstances).forEach(ch => ch && ch.destroy());
+            chartsInstances = {};
+          } catch {}
+        });
+
+        return {
+          mesAtual,
+          colaborador,
+          meses,
+          colaboradores,
+          mockData,
+          chartFunil
+        };
+      }
+    };
+
+    const LeadsView = {
+      template: `
+        <AppLayout>
+          <!-- Header -->
+          <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem;">
+              <div>
+                <h1 style="color: white; font-size: 1.875rem; font-weight: bold; margin: 0;">Gestão de Leads</h1>
+                <p style="color: rgba(255,255,255,0.6); margin-top: 0.5rem; margin-bottom: 0;">Gerencie todos os leads da instituição</p>
+              </div>
+              <div style="display: flex; gap: 1rem;">
+                <!-- ✅ Botão Sincronizar (só admin) -->
+                <v-btn 
+                  v-if="auth?.state?.usuario?.perfil === 'admin'"
+                  @click="sincronizarAgora()"
+                  :loading="sincronizando"
+                  :disabled="sincronizando"
+                  rounded="xl"
+                  size="small"
+                  style="background: rgba(76, 175, 80, 0.2); color: #4CAF50; border: 1px solid rgba(76, 175, 80, 0.4);"
+                  elevation="0"
+                  title="Forçar sincronização imediata da fila"
+                >
+                  <v-icon icon="mdi-sync" class="mr-2"></v-icon>
+                  Sincronizar
+                </v-btn>
+                <v-btn 
+                  @click="abrirModal()"
+                  :disabled="salvandoLead"
+                  rounded="xl"
+                  style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);"
+                  elevation="0"
+                >
+                  <v-icon icon="mdi-plus" class="mr-2"></v-icon>
+                  Novo Lead
+                </v-btn>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabela de Leads -->
+          <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+            <!-- Search Bar -->
+            <div style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; gap: 1rem; align-items: center;">
+              <div style="position: relative; flex: 1; max-width: 300px;">
+                <v-icon icon="mdi-magnify" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.4);" size="20"></v-icon>
+                <v-text-field
+                  v-model="searchQuery"
+                  placeholder="Buscar por nome, telefone ou email..."
+                  style="padding-left: 2rem;"
+                  variant="outlined"
+                  density="compact"
+                  class="search-field"
+                ></v-text-field>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em;">Data de cadastro</th>
+                    <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em;">Nome</th>
+                    <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em;">Contato</th>
+                    <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em;">Polo</th>
+                    <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em;">Status</th>
+                    <th style="padding: 1rem; text-align: center; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; width: 90px;">Tentativas</th>
+                    <th style="padding: 1rem; text-align: center; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; width: 80px;"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(lead, idx) in leadsPaginados" :key="lead.id" style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background-color 0.2s;">
+                    <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.8); white-space: nowrap;">
+                      {{ formatarDataCurta(lead.data_entrada) }}
+                    </td>
+                    <td style="padding: 1rem; font-size: 0.875rem; color: white; font-weight: 500;">
+                      <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <span style="text-transform: uppercase;">{{ lead.pessoa?.nome || '<span style="opacity:0.4;">—</span>' }}</span>
+                        <span style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">
+                          {{ lead.pessoa?.email || '<span style="opacity:0.4;">—</span>' }}
+                        </span>
+                      </div>
+                    </td>
+                    <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.8);"><div style="display: flex; align-items: center; gap: 0.5rem;"><v-icon icon="mdi-whatsapp" size="18" style="color: #25D366;"></v-icon><span style="font-family: monospace;">{{ formatarTelefoneBR(lead.pessoa?.telefone) || '—' }}</span></div></td>
+                    <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.8);">{{ poloMap[lead.polo_id] || '<span style="opacity:0.4;">—</span>' }}</td>
+                    <td style="padding: 1rem; font-size: 0.875rem;">
+                      <span :style="badgeStyle(lead)" style="display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; gap: 0.35rem; text-transform: uppercase;">
+                        <span style="width: 8px; height: 8px; border-radius: 9999px; background-color: currentColor; opacity: 0.7;"></span>
+                        {{ statusLabel(lead) }}
+                      </span>
+                    </td>
+                    <td style="padding: 1rem; text-align: center;">
+                      <div style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 0.75rem; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 9999px; font-size: 0.875rem; font-weight: 600; color: #818cf8;">
+                        {{ lead.tentativas_contato || 0 }}
+                      </div>
+                    </td>
+                    <td style="padding: 1rem; text-align: center;">
+                      <v-menu>
+                        <template v-slot:activator="{ props }">
+                          <v-btn
+                            v-bind="props"
+                            icon="mdi-dots-vertical"
+                            variant="text"
+                            size="small"
+                            style="color: rgba(255,255,255,0.7);"
+                          ></v-btn>
+                        </template>
+                        <v-list style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border: 1px solid rgba(6,48,150,0.1);" rounded="lg">
+                          <v-list-item
+                            @click="registrarTentativa(lead)"
+                            :disabled="actionLoadingLead === lead.id"
+                            style="cursor: pointer;"
+                          >
+                            <template v-slot:prepend>
+                              <v-icon icon="mdi-phone-missed" size="20" style="color: rgba(255,193,7,0.8);"></v-icon>
+                            </template>
+                            <v-list-item-title style="color: #063096; font-size: 0.875rem;">Registrar Tentativa</v-list-item-title>
+                          </v-list-item>
+                          
+                          <v-list-item
+                            @click="marcarNaoAtende(lead)"
+                            :disabled="actionLoadingLead === lead.id"
+                            style="cursor: pointer;"
+                          >
+                            <template v-slot:prepend>
+                              <v-icon icon="mdi-phone-off" size="20" style="color: rgba(255,193,7,0.8);"></v-icon>
+                            </template>
+                            <v-list-item-title style="color: #063096; font-size: 0.875rem;">Não Atende</v-list-item-title>
+                          </v-list-item>
+                          
+                          <v-list-item
+                            @click="registrarContato(lead)"
+                            :disabled="actionLoadingLead === lead.id"
+                            style="cursor: pointer;"
+                          >
+                            <template v-slot:prepend>
+                              <v-icon icon="mdi-phone-check" size="20" style="color: rgba(40,167,69,0.8);"></v-icon>
+                            </template>
+                            <v-list-item-title style="color: #063096; font-size: 0.875rem;">Registrar Contato</v-list-item-title>
+                          </v-list-item>
+                          
+                          <v-list-item
+                            @click="abrirModalMatricular(lead)"
+                            :disabled="actionLoadingLead === lead.id"
+                            style="cursor: pointer;"
+                          >
+                            <template v-slot:prepend>
+                              <v-icon icon="mdi-school" size="20" style="color: rgba(40, 167, 69, 0.8);"></v-icon>
+                            </template>
+                            <v-list-item-title style="color: #063096; font-size: 0.875rem;">Matricular</v-list-item-title>
+                          </v-list-item>
+                          
+                          <v-divider style="margin: 0.25rem 0; border-color: rgba(6,48,150,0.1);"></v-divider>
+                          
+                          <v-list-item
+                            @click="marcarIncorreto(lead)"
+                            :disabled="actionLoadingLead === lead.id"
+                            style="cursor: pointer;"
+                          >
+                            <template v-slot:prepend>
+                              <v-icon icon="mdi-phone-remove" size="20" style="color: rgba(220,53,69,0.8);"></v-icon>
+                            </template>
+                            <v-list-item-title style="color: rgba(220,53,69,0.9); font-size: 0.875rem;">Número Incorreto</v-list-item-title>
+                          </v-list-item>
+                          
+                          <v-list-item
+                            @click="marcarNaoQuer(lead)"
+                            :disabled="actionLoadingLead === lead.id"
+                            style="cursor: pointer;"
+                          >
+                            <template v-slot:prepend>
+                              <v-icon icon="mdi-cancel" size="20" style="color: rgba(220,53,69,0.8);"></v-icon>
+                            </template>
+                            <v-list-item-title style="color: rgba(220,53,69,0.9); font-size: 0.875rem;">Não Quer Contato</v-list-item-title>
+                          </v-list-item>
+                        </v-list>
+                      </v-menu>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div v-if="totalPaginas > 1" style="padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+              <p style="font-size: 0.875rem; color: rgba(255,255,255,0.5); margin: 0;">
+                Mostrando {{ (paginaAtual - 1) * itensPorPagina + 1 }} a {{ Math.min(paginaAtual * itensPorPagina, leadsFiltrando.length) }} de {{ leadsFiltrando.length }}
+              </p>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <v-btn
+                  icon="mdi-chevron-left"
+                  size="small"
+                  variant="text"
+                  @click="paginaAtual = Math.max(1, paginaAtual - 1)"
+                  :disabled="paginaAtual === 1"
+                  style="color: white;"
+                ></v-btn>
+                <span style="font-size: 0.875rem; color: rgba(255,255,255,0.7); padding: 0 1rem;">
+                  {{ paginaAtual }} / {{ totalPaginas }}
+                </span>
+                <v-btn
+                  icon="mdi-chevron-right"
+                  size="small"
+                  variant="text"
+                  @click="paginaAtual = Math.min(totalPaginas, paginaAtual + 1)"
+                  :disabled="paginaAtual === totalPaginas"
+                  style="color: white;"
+                ></v-btn>
+              </div>
+            </div>
+
+            <!-- Skeleton Loading State -->
+            <div v-if="leadsCached?.state?.loading" style="padding: 1rem;">
+              <div v-for="i in 5" :key="i" style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 60px; gap: 1rem; align-items: center;">
+                <div style="background: rgba(255,255,255,0.1); height: 1rem; border-radius: 0.25rem; animation: pulse 1.5s ease-in-out infinite;"></div>
+                <div style="background: rgba(255,255,255,0.1); height: 1rem; border-radius: 0.25rem; animation: pulse 1.5s ease-in-out infinite;"></div>
+                <div style="background: rgba(255,255,255,0.1); height: 1rem; border-radius: 0.25rem; animation: pulse 1.5s ease-in-out infinite;"></div>
+                <div style="background: rgba(255,255,255,0.1); height: 1rem; border-radius: 0.25rem; animation: pulse 1.5s ease-in-out infinite;"></div>
+                <div style="background: rgba(255,255,255,0.1); height: 2rem; width: 2rem; border-radius: 0.25rem; animation: pulse 1.5s ease-in-out infinite;"></div>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div v-if="!leadsCached?.state?.loading && leadsPaginados.length === 0" style="padding: 3rem; text-align: center;">
+              <v-icon icon="mdi-inbox" size="48" style="color: rgba(255,255,255,0.2); display: block; margin-bottom: 1rem;"></v-icon>
+              <p style="color: rgba(255,255,255,0.5);">Nenhum registro encontrado</p>
+            </div>
+          </v-card>
+
+          <!-- Modal de Novo/Editar Lead -->
+          <v-dialog v-model="modalAberto" width="600" rounded="xl">
+            <v-card style="background: linear-gradient(135deg, #063096 0%, #042284 100%); border: 1px solid rgba(255,255,255,0.2);" rounded="xl">
+              <!-- Header -->
+              <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="color: white; font-size: 1.25rem; font-weight: bold; margin: 0;">
+                  {{ leadEditando ? 'Editar Lead' : 'Novo Lead' }}
+                </h2>
+                <v-btn
+                  icon="mdi-close"
+                  variant="text"
+                  size="small"
+                  @click="fecharModal()"
+                  style="color: rgba(255,255,255,0.7);"
+                ></v-btn>
+              </div>
+
+              <!-- Form -->
+              <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Nome -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Nome *</label>
+                  <v-text-field
+                    v-model="formulario.nome"
+                    placeholder="Nome completo"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                    :error="!!erros.nome"
+                    :error-messages="erros.nome"
+                  ></v-text-field>
+                </div>
+
+                <!-- Telefone e CPF -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div>
+                    <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Telefone *</label>
+                    <v-text-field
+                      v-model="formulario.telefone"
+                      placeholder="(00) 00000-0000"
+                      variant="outlined"
+                      density="compact"
+                      class="form-field"
+                      :error="!!erros.telefone"
+                      :error-messages="erros.telefone"
+                      maxlength="15"
+                    ></v-text-field>
+                  </div>
+                  <div>
+                    <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">CPF</label>
+                    <v-text-field
+                      v-model="formulario.cpf"
+                      placeholder="000.000.000-00"
+                      variant="outlined"
+                      density="compact"
+                      class="form-field"
+                      maxlength="14"
+                    ></v-text-field>
+                  </div>
+                </div>
+
+                <!-- Email -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Email</label>
+                  <v-text-field
+                    v-model="formulario.email"
+                    type="email"
+                    placeholder="email@exemplo.com"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                    :error="!!erros.email"
+                    :error-messages="erros.email"
+                  ></v-text-field>
+                </div>
+
+                <!-- Polo e Formato -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div>
+                    <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Polo *</label>
+                    <v-select
+                      v-model="formulario.polo_id"
+                      :items="polos"
+                      item-title="title"
+                      item-value="value"
+                      variant="outlined"
+                      density="compact"
+                      class="form-field"
+                      :error="!!erros.polo_id"
+                      :error-messages="erros.polo_id"
+                    ></v-select>
+                  </div>
+                  <div>
+                    <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Formato</label>
+                    <v-select
+                      v-model="formulario.formato_id"
+                      :items="formatosPadrao"
+                      item-title="title"
+                      item-value="value"
+                      variant="outlined"
+                      density="compact"
+                      class="form-field"
+                    ></v-select>
+                  </div>
+                </div>
+
+                <!-- Status -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Observações</label>
+                  <textarea
+                    v-model="formulario.observacoes"
+                    placeholder="Adicione observações..."
+                    style="
+                      display: flex;
+                      width: 100%;
+                      border-radius: 0.5rem;
+                      border: 1px solid rgba(255, 255, 255, 0.2);
+                      padding: 0.75rem;
+                      font-size: 0.875rem;
+                      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                      background-color: rgba(255, 255, 255, 0.05);
+                      color: white;
+                      min-height: 100px;
+                      font-family: inherit;
+                      resize: none;
+                      transition: border-color 0.2s ease, background-color 0.2s ease;
+                    "
+                    @focus="$event.target.style.borderColor = 'rgba(255, 255, 255, 0.4)'; $event.target.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';"
+                    @blur="$event.target.style.borderColor = 'rgba(255, 255, 255, 0.2)'; $event.target.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';"
+                  ></textarea>
+                </div>
+
+                <!-- Checkbox Contato Realizado -->
+                <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; justify-content: flex-start;">
+                  <button
+                    type="button"
+                    role="checkbox"
+                    :aria-checked="formulario.contato_realizado"
+                    @click="formulario.contato_realizado = !formulario.contato_realizado"
+                    style="
+                      width: 1rem;
+                      height: 1rem;
+                      border-radius: 0.25rem;
+                      border: 1px solid rgba(255, 255, 255, 0.3);
+                      background-color: rgba(255, 255, 255, 0.05);
+                      cursor: pointer;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      transition: all 0.2s ease;
+                      flex-shrink: 0;
+                      padding: 0;
+                    "
+                    :style="formulario.contato_realizado ? {
+                      backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                      borderColor: 'rgba(40, 167, 69, 0.6)'
+                    } : {}"
+                  >
+                    <svg
+                      v-if="formulario.contato_realizado"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      style="color: rgb(100, 220, 100); pointer-events: none;"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path>
+                    </svg>
+                  </button>
+                  <label
+                    @click="formulario.contato_realizado = !formulario.contato_realizado"
+                    style="
+                      color: rgba(255,255,255,0.7);
+                      font-size: 0.875rem;
+                      margin: 0;
+                      cursor: pointer;
+                      text-align: left;
+                      font-weight: 500;
+                      user-select: none;
+                    "
+                  >
+                    Contato já realizado
+                  </label>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 1rem;">
+                <v-btn
+                  @click="fecharModal()"
+                  variant="outlined"
+                  :disabled="salvandoLead"
+                  style="flex: 1; color: white; border-color: rgba(255,255,255,0.2);"
+                >
+                  Cancelar
+                </v-btn>
+                <v-btn
+                  @click="salvarLead()"
+                  :loading="salvandoLead"
+                  :disabled="salvandoLead"
+                  style="flex: 1; background: rgba(255,255,255,0.2); color: white;"
+                >
+                  {{ salvandoLead ? 'Salvando...' : (leadEditando ? 'Salvar' : 'Cadastrar') }}
+                </v-btn>
+              </div>
+            </v-card>
+          </v-dialog>
+
+          <!-- Modal Matricular Lead -->
+          <v-dialog v-model="modalMatricularAberto" width="600" rounded="xl">
+            <v-card style="background: linear-gradient(135deg, #063096 0%, #042284 100%); border: 1px solid rgba(255,255,255,0.2);" rounded="xl">
+              <!-- Header -->
+              <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="color: white; font-size: 1.25rem; font-weight: bold; margin: 0;">
+                  Matricular Lead
+                </h2>
+                <v-btn
+                  icon="mdi-close"
+                  variant="text"
+                  size="small"
+                  @click="fecharModalMatricular()"
+                  style="color: rgba(255,255,255,0.7);"
+                ></v-btn>
+              </div>
+
+              <!-- Form -->
+              <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Nome do Lead (read-only) -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Lead</label>
+                  <v-text-field
+                    :model-value="leadParaMatricular?.pessoa?.nome || ''"
+                    readonly
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                  ></v-text-field>
+                </div>
+
+                <!-- CPF (obrigatório para matrícula) -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">CPF *</label>
+                  <v-text-field
+                    v-model="formMatricula.cpf"
+                    placeholder="000.000.000-00"
+                    @input="formMatricula.cpf = aplicarMascaraCPF($event.target.value)"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                    :error="!!errosMatricula.cpf"
+                    :error-messages="errosMatricula.cpf"
+                  ></v-text-field>
+                </div>
+
+                <!-- Polo (usando catálogo de polos) -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Polo *</label>
+                  <v-select
+                    v-model="formMatricula.polo_id"
+                    :items="polos"
+                    item-title="title"
+                    item-value="value"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                    :error="!!errosMatricula.polo_id"
+                    :error-messages="errosMatricula.polo_id"
+                  ></v-select>
+                </div>
+
+                <!-- Formato (tipo de ensino) -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Formato *</label>
+                  <v-select
+                    v-model="formMatricula.formato"
+                    :items="formatosPadrao"
+                    item-title="title"
+                    item-value="value"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                    :error="!!errosMatricula.formato"
+                    :error-messages="errosMatricula.formato"
+                  ></v-select>
+                </div>
+
+                <!-- Forma de Pagamento -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Forma de Pagamento *</label>
+                  <v-select
+                    v-model="formMatricula.forma_pagamento"
+                    :items="academico?.state?.catalagos?.formas_pagamento || []"
+                    item-title="chave"
+                    item-value="chave"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                    :error="!!errosMatricula.forma_pagamento"
+                    :error-messages="errosMatricula.forma_pagamento"
+                  ></v-select>
+                </div>
+
+                <!-- Valor Total com máscara de moeda -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Valor Total *</label>
+                  <v-text-field
+                    v-model="formMatricula.valor_total_display"
+                    @input="atualizarValorTotal($event.target.value)"
+                    @blur="formatarValorTotal()"
+                    placeholder="R$ 0,00"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                    :error="!!errosMatricula.valor_total"
+                    :error-messages="errosMatricula.valor_total"
+                    inputmode="decimal"
+                  ></v-text-field>
+                </div>
+
+                <!-- Quantidade de Parcelas -->
+                <div>
+                  <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Quantidade de Parcelas</label>
+                  <v-text-field
+                    v-model="formMatricula.quantidade_parcelas"
+                    type="number"
+                    placeholder="1"
+                    variant="outlined"
+                    density="compact"
+                    class="form-field"
+                  ></v-text-field>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 1rem;">
+                <v-btn
+                  @click="fecharModalMatricular()"
+                  variant="outlined"
+                  :disabled="salvandoMatricula"
+                  style="flex: 1; color: white; border-color: rgba(255,255,255,0.2);"
+                >
+                  Cancelar
+                </v-btn>
+                <v-btn
+                  @click="salvarMatricula()"
+                  :loading="salvandoMatricula"
+                  :disabled="salvandoMatricula"
+                  style="flex: 1; background: rgba(40, 167, 69, 0.3); color: white;"
+                >
+                  {{ salvandoMatricula ? 'Matriculando...' : 'Matricular' }}
+                </v-btn>
+              </div>
+            </v-card>
+          </v-dialog>
+        </AppLayout>
+      `,
+      components: { AppLayout },
+      setup() {
+        const snackbar = useSnackbar();
+        const auth = useAuth();
+        const metadata = useMetadata();
+        const leadsCached = useLeadsCached();
+        // ✅ Exporta para window para evitar ReferenceError em handlers externos
+        window.leadsCached = leadsCached;
+        const academico = useAcademico(); // ✅ Novo composable acadêmico
+
+        const modalAberto = ref(false);
+        const leadEditando = ref(null);
+        const modalMatricularAberto = ref(false); // ✅ Modal matricular
+        const leadParaMatricular = ref(null); // ✅ Lead sendo matriculado
+        const searchQuery = ref('');
+        const paginaAtual = ref(1);
+        const itensPorPagina = 10;
+        const salvandoLead = ref(false);
+        const salvandoMatricula = ref(false); // ✅ Para modal matricular
+        const actionLoadingLead = ref('');
+        const sincronizando = ref(false); // ✅ Para botão Sincronizar
+
+        const polos = ref([]);
+        const formatos = ref([]);
+        const modalidadesCatalogo = computed(() => (academico?.state?.catalagos?.modalidades || []).map(m => ({ title: m.nome, value: m.chave })));
+        const seriesCatalogo = computed(() => (academico?.state?.catalagos?.series || []).map(s => ({ title: s.nome, value: s.valor })));
+        const formatosPadrao = [
+          { title: 'ENSINO FUNDAMENTAL', value: 'ENSINO_FUNDAMENTAL' },
+          { title: 'ENSINO MÉDIO', value: 'ENSINO_MEDIO' },
+          { title: 'MÉDIO + FUNDAMENTAL', value: 'MEDIO_FUNDAMENTAL' }
+        ];
+        const formatoParaModalidade = {
+          ENSINO_FUNDAMENTAL: 'FUNDAMENTAL',
+          ENSINO_MEDIO: 'MEDIO',
+          MEDIO_FUNDAMENTAL: 'MEDIO'
+        };
+        const formatoParaSerie = {
+          ENSINO_FUNDAMENTAL: '1',
+          ENSINO_MEDIO: '2',
+          MEDIO_FUNDAMENTAL: '3'
+        };
+        const statusLista = ref([]);
+        const situacoesLista = ref([]);
+
+        const leads = ref([]);
+
+        const formulario = reactive({
+          nome: '',
+          telefone: '',
+          cpf: '',
+          email: '',
+          polo_id: '',
+          formato_id: '',
+          contato_realizado: false,
+          observacoes: ''
+        });
+
+        const erros = reactive({
+          nome: '',
+          telefone: '',
+          email: '',
+          polo_id: ''
+        });
+
+        // ✅ FORM MATRICULAR
+        const formMatricula = reactive({
+          cpf: '',
+          polo_id: '',
+          formato: '',
+          forma_pagamento: '',
+          valor_total: '',
+          valor_total_display: '',
+          quantidade_parcelas: '1'
+        });
+
+        const errosMatricula = reactive({
+          cpf: '',
+          polo_id: '',
+          formato: '',
+          forma_pagamento: '',
+          valor_total: '',
+          quantidade_parcelas: ''
+        });
+
+        // Funções de máscara
+        const aplicarMascaraTelefone = (valor) => {
+          const numeros = valor.replace(/\D/g, '');
+          if (numeros.length <= 10) {
+            return numeros.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3').replace(/-$/, '');
+          } else {
+            return numeros.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3').replace(/-$/, '');
+          }
+        };
+
+        const aplicarMascaraCPF = (valor) => {
+          const numeros = valor.replace(/\D/g, '').substring(0, 11);
+          return numeros.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4').replace(/(-\d{0,1})$/, '$1');
+        };
+
+        // Watchers para aplicar máscaras
+        watch(() => formulario.telefone, (newVal) => {
+          if (newVal) {
+            const mascarado = aplicarMascaraTelefone(newVal);
+            if (mascarado !== newVal) {
+              formulario.telefone = mascarado;
+            }
+          }
+        });
+
+        watch(() => formulario.cpf, (newVal) => {
+          if (newVal) {
+            const mascarado = aplicarMascaraCPF(newVal);
+            if (mascarado !== newVal) {
+              formulario.cpf = mascarado;
+            }
+          }
+        });
+
+        // Função de validação
+        const validarFormulario = () => {
+          let valido = true;
+          
+          // Limpar erros anteriores
+          erros.nome = '';
+          erros.telefone = '';
+          erros.email = '';
+          erros.polo_id = '';
+          
+          // Validar nome
+          if (!formulario.nome || !formulario.nome.trim()) {
+            erros.nome = 'Nome é obrigatório';
+            valido = false;
+          }
+          
+          // Validar telefone
+          const telefoneNumeros = formulario.telefone.replace(/\D/g, '');
+          if (!telefoneNumeros) {
+            erros.telefone = 'Telefone é obrigatório';
+            valido = false;
+          } else if (telefoneNumeros.length < 10 || telefoneNumeros.length > 11) {
+            erros.telefone = 'Telefone inválido';
+            valido = false;
+          }
+          
+          // Validar email (se preenchido)
+          if (formulario.email && formulario.email.trim()) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formulario.email.trim())) {
+              erros.email = 'Email inválido';
+              valido = false;
+            }
+          }
+          
+          // Validar polo
+          if (!formulario.polo_id) {
+            erros.polo_id = 'Polo é obrigatório';
+            valido = false;
+          }
+          
+          return valido;
+        };
+
+        const poloMap = computed(() => Object.fromEntries(polos.value.map(p => [p.value, p.title])));
+        const statusMap = computed(() => Object.fromEntries(statusLista.value.map(s => [s.id, s])));
+        const situacaoMap = computed(() => Object.fromEntries(situacoesLista.value.map(s => [s.id, s])));
+        const formatoMap = computed(() => Object.fromEntries(formatos.value.map(f => [f.value, f.title])));
+
+        // 🎨 Estilos de badges (inspirado no Tailwind UI badges)
+        const statusBadgeEstilos = {
+          SEM_CONTATO: 'background: rgba(148, 163, 184, 0.1); color: rgba(226, 232, 240, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);',
+          NAO_ATENDE: 'background: rgba(248, 113, 113, 0.1); color: rgb(248, 113, 113); border: 1px solid rgba(248, 113, 113, 0.3);',
+          CONTATO: 'background: rgba(74, 222, 128, 0.1); color: rgb(74, 222, 128); border: 1px solid rgba(74, 222, 128, 0.3);',
+          NUMERO_INCORRETO: 'background: rgba(192, 132, 252, 0.1); color: rgb(216, 180, 254); border: 1px solid rgba(192, 132, 252, 0.3);',
+          NAO_QUER_CONTATO: 'background: rgba(192, 132, 252, 0.1); color: rgb(216, 180, 254); border: 1px solid rgba(192, 132, 252, 0.3);'
+        };
+
+        const leadsFiltrando = computed(() => {
+          const base = leads.value;
+          if (!searchQuery.value) return base;
+          const query = searchQuery.value.toLowerCase();
+          return base.filter(lead => {
+            const pessoa = lead.pessoa || {};
+            return (
+              (pessoa.nome || '').toLowerCase().includes(query) ||
+              (pessoa.telefone || '').includes(query) ||
+              (pessoa.email || '').toLowerCase().includes(query)
+            );
+          });
+        });
+
+        // 🔽 Ordenar do mais recente para o mais antigo
+        const leadsOrdenados = computed(() => {
+          return [...leadsFiltrando.value].sort((a, b) => {
+            const dataA = new Date(a.data_entrada || a.created_at || 0).getTime();
+            const dataB = new Date(b.data_entrada || b.created_at || 0).getTime();
+            return dataB - dataA;
+          });
+        });
+
+        const totalPaginas = computed(() => Math.ceil(leadsFiltrando.value.length / itensPorPagina) || 1);
+
+        const leadsPaginados = computed(() => {
+          const inicio = (paginaAtual.value - 1) * itensPorPagina;
+          const fim = inicio + itensPorPagina;
+          return leadsOrdenados.value.slice(inicio, fim);
+        });
+
+        const statusLabel = (lead) => {
+          const status = statusMap.value[lead.status_chamada_atual_id];
+          return status ? status.nome : '—';
+        };
+
+        const situacaoLabel = (lead) => {
+          if (!lead.situacao_id) return '—';
+          const sit = situacaoMap.value[lead.situacao_id];
+          return sit ? sit.nome : '—';
+        };
+
+        const badgeStyle = (lead) => {
+          const status = statusMap.value[lead.status_chamada_atual_id];
+          if (!status) return 'background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.15);';
+          return statusBadgeEstilos[status.chave] || 'background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.15);';
+        };
+
+        const formatarDataCurta = (valor) => {
+          if (!valor) return '—';
+          const d = new Date(valor);
+          if (Number.isNaN(d.getTime())) return '—';
+          return d.toLocaleDateString('pt-BR');
+        };
+
+        const carregarCatalogos = async () => {
+          // ✅ Cache de metadados: carrega 1x por sessão
+          const resultado = await metadata.carregarMetadados();
+          if (resultado.sucesso) {
+            polos.value = resultado.dados.polos.map(p => ({ title: p.nome, value: p.id }));
+            statusLista.value = resultado.dados.status || [];
+            situacoesLista.value = resultado.dados.situacoes || [];
+            formatos.value = resultado.dados.formatos.map(f => ({ title: f.nome, value: f.id }));
+            
+            if (!formulario.formato_id && formatos.value.length) {
+              formulario.formato_id = formatos.value[0].value;
+            }
+          }
+        };
+
+        const carregarLeads = async (forcarRefresh = false) => {
+          // ✅ Cache de leads com TTL: usa cache se válido, senão refetch
+          const cache = window.leadsCached || leadsCached;
+          if (!cache || !cache.carregarLeads) {
+            snackbar.showError('Cache de leads indisponível');
+            return { sucesso: false, dados: [], erro: 'Cache de leads indisponível' };
+          }
+          const resultado = await cache.carregarLeads(forcarRefresh);
+          if (resultado.sucesso) {
+            leads.value = resultado.dados;
+          } else {
+            snackbar.showError(resultado.erro || 'Erro ao carregar leads');
+          }
+          return resultado;
+        };
+
+        const resetFormulario = () => {
+          Object.assign(formulario, {
+            nome: '',
+            telefone: '',
+            cpf: '',
+            email: '',
+            polo_id: '',
+            formato_id: formatos.value[0]?.value || '',
+            contato_realizado: false,
+            observacoes: ''
+          });
+        };
+
+        const abrirModal = () => {
+          leadEditando.value = null;
+          resetFormulario();
+          modalAberto.value = true;
+        };
+
+        const fecharModal = () => {
+          modalAberto.value = false;
+          leadEditando.value = null;
+        };
+
+        const salvarLead = async () => {
+          if (salvandoLead.value) return;
+          
+          // Validar formulário
+          if (!validarFormulario()) {
+            snackbar.showWarning('Corrija os erros no formulário');
+            return;
+          }
+          
+          salvandoLead.value = true;
+          console.log('🔵 Iniciando salvamento de lead...');
+          
+          try {
+            const payload = {
+              nome: formulario.nome.trim(),
+              telefone: formulario.telefone.replace(/\D/g, ''),
+              cpf: formulario.cpf.replace(/\D/g, ''),
+              email: formulario.email.trim(),
+              polo_id: formulario.polo_id,
+              formato_id: formulario.formato_id,
+              contato_realizado: formulario.contato_realizado,
+              observacao: formulario.observacoes.trim()
+            };
+            
+            console.log('📤 Payload preparado:', payload);
+            console.log('👤 Usuario ID:', auth.state.usuario?.id);
+            
+            const resultado = await callGAS('cadastrarLead', payload, auth.state.usuario?.id || '');
+            
+            console.log('📥 Resultado do backend:', resultado);
+            
+            if (!resultado.sucesso) {
+              throw new Error(resultado.erro || 'Erro ao cadastrar lead');
+            }
+            
+            snackbar.showSuccess('Lead cadastrado com sucesso!');
+            fecharModal();
+            paginaAtual.value = 1;
+            await carregarLeads(true); // ✅ Força refresh para mostrar novo lead
+            console.log('✅ Lead cadastrado e lista atualizada');
+          } catch (error) {
+            console.error('❌ Erro ao salvar lead:', error);
+            snackbar.showError(error.message || 'Erro ao salvar lead');
+          } finally {
+            salvandoLead.value = false;
+          }
+        };
+
+        const runAcao = async (leadId, actionFn) => {
+          if (actionLoadingLead.value) return;
+          actionLoadingLead.value = leadId;
+          try {
+            const resultado = await actionFn();
+            if (!resultado.sucesso) throw new Error(resultado.erro || 'Ação falhou');
+            await carregarLeads(true); // ✅ Força refresh para mostrar alterações
+            snackbar.showSuccess('Ação registrada');
+          } catch (error) {
+            snackbar.showError(error.message || 'Erro ao executar ação');
+          } finally {
+            actionLoadingLead.value = '';
+          }
+        };
+
+        const registrarTentativa = async (lead) => {
+          const modais = useModaisGenerico();
+          modais.abrirObservacao({
+            titulo: 'Registrar Tentativa de Contato',
+            placeholder: 'Descreva a tentativa...',
+            callback: async (obs) => {
+              await runAcao(lead.id, () => callGAS('registrarTentativaContato', lead.id, obs, auth.state.usuario?.id || ''));
+            }
+          });
+        };
+
+        const registrarContato = async (lead) => {
+          const modais = useModaisGenerico();
+          modais.abrirObservacao({
+            titulo: 'Registrar Contato Realizado',
+            placeholder: 'Descreva o contato...',
+            callback: async (obs) => {
+              await runAcao(lead.id, () => callGAS('registrarContatoRealizado', lead.id, obs, auth.state.usuario?.id || ''));
+            }
+          });
+        };
+
+        const marcarNaoAtende = async (lead) => {
+          const modais = useModaisGenerico();
+          modais.abrirObservacao({
+            titulo: 'Não Atende',
+            placeholder: 'Adicione uma observação...',
+            callback: async (obs) => {
+              await runAcao(lead.id, () => callGAS('marcarNaoAtende', lead.id, obs, auth.state.usuario?.id || ''));
+            }
+          });
+        };
+
+        const marcarIncorreto = async (lead) => {
+          const modais = useModaisGenerico();
+          modais.abrirConfirmacao({
+            titulo: 'Marcar número como incorreto?',
+            mensagem: `Tem certeza que deseja marcar o número de ${lead.pessoa?.nome || 'este lead'} como incorreto?`,
+            botaoPrimario: 'Marcar Incorreto',
+            botaoSecundario: 'Cancelar',
+            callback: async () => {
+              // Abrir modal de observação
+              modais.abrirObservacao({
+                titulo: 'Observação (opcional)',
+                placeholder: 'Adicione uma observação...',
+                callback: async (obs) => {
+                  await runAcao(lead.id, () => callGAS('marcarNumeroIncorreto', lead.id, obs, auth.state.usuario?.id || ''));
+                }
+              });
+            }
+          });
+        };
+
+        const marcarNaoQuer = async (lead) => {
+          const modais = useModaisGenerico();
+          modais.abrirConfirmacao({
+            titulo: 'Não quer contato?',
+            mensagem: `Tem certeza que deseja marcar ${lead.pessoa?.nome || 'este lead'} como não querendo contato?`,
+            botaoPrimario: 'Confirmar',
+            botaoSecundario: 'Cancelar',
+            callback: async () => {
+              // Abrir modal de observação
+              modais.abrirObservacao({
+                titulo: 'Observação (opcional)',
+                placeholder: 'Adicione uma observação...',
+                callback: async (obs) => {
+                  await runAcao(lead.id, () => callGAS('marcarNaoQuerContato', lead.id, obs, auth.state.usuario?.id || ''));
+                }
+              });
+            }
+          });
+        };
+
+        const atualizarSituacao = async (lead) => {
+          if (!situacoesLista.value.length) {
+            snackbar.showWarning('Nenhuma situação cadastrada');
+            return;
+          }
+          const modais = useModaisGenerico();
+          // ✅ FILTRAR: Remover MATRICULADO (use a ação Matricular)
+          const situacoesDisponiveis = situacoesLista.value.filter(s => s.chave !== 'MATRICULADO');
+          const opcoes = situacoesDisponiveis.map(s => ({
+            id: s.id,
+            titulo: s.nome,
+            descricao: '' // Chave não exibida para UX mais limpa
+          }));
+          
+          modais.abrirSelecao({
+            titulo: 'Atualizar situação do lead',
+            opcoes: opcoes,
+            callback: async (selecionado) => {
+              const situacao = situacoesLista.value.find(s => s.id === selecionado.id);
+              // Abrir modal de observação
+              modais.abrirObservacao({
+                titulo: 'Observação (opcional)',
+                placeholder: 'Adicione uma observação...',
+                callback: async (obs) => {
+                  await runAcao(lead.id, () => callGAS('atualizarSituacaoLead', lead.id, situacao.chave, obs, auth.state.usuario?.id || ''));
+                }
+              });
+            }
+          });
+        };
+
+        // ✅ SYNC ADMIN: Forçar sincronização da fila (apenas admin)
+        const sincronizarAgora = async () => {
+          if (sincronizando.value) return;
+          sincronizando.value = true;
+          try {
+            // Chamar endpoint de observabilidade da fila para forçar processamento
+            const resultado = await callGAS('processQueueTrigger');
+            snackbar.showSuccess('Fila sincronizada! Atualizando leads...');
+            
+            // Após processar fila, fazer sync incremental
+            const syncResult = await leadsCached.syncLeads();
+            
+            if (syncResult.sucesso) {
+              snackbar.showSuccess(`Sincronização concluída! ${syncResult.dados.total_leads} alterações encontradas.`);
+            } else {
+              snackbar.showWarning('Sincronização completa, mas sem alterações novas.');
+            }
+          } catch (error) {
+            snackbar.showError('Erro ao sincronizar: ' + error.message);
+          } finally {
+            sincronizando.value = false;
+          }
+        };
+
+        // ✅ FUNÇÕES MATRICULAR
+        const atualizarValorTotal = (valor) => {
+          // Remove apenas caracteres não numéricos (mantém pontos e vírgulas)
+          const somenteNumeros = valor.replace(/[^\d.,]/g, '');
+          
+          // Se vazio, limpa tudo
+          if (!somenteNumeros) {
+            formMatricula.valor_total_display = '';
+            formMatricula.valor_total = '';
+            return;
+          }
+
+          // Atualizar o campo com o que o usuário digitou (sem reformatar enquanto digita)
+          formMatricula.valor_total_display = somenteNumeros;
+          
+          // Processa: 1.234,56 ou 1,23 ou 1234
+          // Remove pontos (separadores de milhar) e substitui virgula por ponto
+          const numerosProcesados = somenteNumeros.replace(/\./g, '').replace(',', '.');
+          const valor_numerico = parseFloat(numerosProcesados) || 0;
+          
+          // Armazena valor numérico real (nunca negativo)
+          formMatricula.valor_total = Math.max(0, valor_numerico).toString();
+        };
+
+        // Função para formatar ao sair do campo (blur)
+        const formatarValorTotal = () => {
+          if (!formMatricula.valor_total_display) return;
+          
+          const numerosProcesados = formMatricula.valor_total_display.replace(/\./g, '').replace(',', '.');
+          const valor_numerico = parseFloat(numerosProcesados) || 0;
+          
+          // Formata para exibição apenas ao sair do campo
+          const formatado = new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+          }).format(Math.max(0, valor_numerico));
+          
+          formMatricula.valor_total_display = formatado;
+        };
+
+        const abrirModalMatricular = (lead) => {
+          leadParaMatricular.value = lead;
+          // ✅ PRÉ-POPULAR: CPF do lead se existir
+          formMatricula.cpf = lead?.pessoa?.cpf || '';
+          // ✅ PRÉ-POPULAR: Polo do lead (se existir)
+          formMatricula.polo_id = lead?.polo_id || '';
+          // ✅ PRÉ-POPULAR: Formato do lead (se existir)
+          const formatoLead = lead?.formato_id;
+          const formatoValido = formatosPadrao.some(f => f.value === formatoLead);
+          formMatricula.formato = formatoValido ? formatoLead : '';
+          formMatricula.forma_pagamento = '';
+          formMatricula.valor_total = '';
+          formMatricula.valor_total_display = '';
+          formMatricula.quantidade_parcelas = '1';
+          Object.assign(errosMatricula, {
+            cpf: '',
+            polo_id: '',
+            formato: '',
+            forma_pagamento: '',
+            valor_total: '',
+            quantidade_parcelas: ''
+          });
+          modalMatricularAberto.value = true;
+        };
+
+        const fecharModalMatricular = () => {
+          modalMatricularAberto.value = false;
+          leadParaMatricular.value = null;
+        };
+
+        const validarFormMatricula = () => {
+          let valido = true;
+          Object.assign(errosMatricula, {
+            cpf: '',
+            polo_id: '',
+            formato: '',
+            forma_pagamento: '',
+            valor_total: '',
+            quantidade_parcelas: ''
+          });
+
+          // Validar CPF (obrigatório, 11 dígitos)
+          const cpfNumeros = formMatricula.cpf.replace(/\D/g, '');
+          if (!cpfNumeros) {
+            errosMatricula.cpf = 'CPF é obrigatório';
+            valido = false;
+          } else if (cpfNumeros.length !== 11) {
+            errosMatricula.cpf = 'CPF deve ter 11 dígitos';
+            valido = false;
+          }
+
+          if (!formMatricula.polo_id) {
+            errosMatricula.polo_id = 'Polo é obrigatório';
+            valido = false;
+          }
+          if (!formMatricula.formato) {
+            errosMatricula.formato = 'Formato é obrigatório';
+            valido = false;
+          }
+          if (!formMatricula.forma_pagamento) {
+            errosMatricula.forma_pagamento = 'Forma de pagamento é obrigatória';
+            valido = false;
+          }
+          if (!formMatricula.valor_total || Number(formMatricula.valor_total) <= 0) {
+            errosMatricula.valor_total = 'Valor total é obrigatório e deve ser positivo';
+            valido = false;
+          }
+
+          return valido;
+        };
+
+        const salvarMatricula = async () => {
+          if (salvandoMatricula.value) return;
+          if (!validarFormMatricula()) {
+            snackbar.showWarning('Corrija os erros no formulário');
+            return;
+          }
+
+          salvandoMatricula.value = true;
+          try {
+            console.log('🔵 Iniciando matricula...');
+            
+            // ✅ MAPEAR: Formato (frontend) → Modalidade (backend)
+            const modalidadeBackend = formatoParaModalidade[formMatricula.formato] || 'FUNDAMENTAL';
+            const serieBackend = formatoParaSerie[formMatricula.formato] || '1'; // ✅ Formato → Série (1, 2, 3)
+            
+            const payload = {
+              lead_id: leadParaMatricular.value.id,
+              cpf: formMatricula.cpf.replace(/\D/g, ''),
+              polo_id: formMatricula.polo_id,
+              modalidade: modalidadeBackend,
+              serie: serieBackend, // ✅ Série mapeada do Formato
+              forma_pagamento: formMatricula.forma_pagamento,
+              valor_total: Number(formMatricula.valor_total),
+              quantidade_parcelas: Number(formMatricula.quantidade_parcelas || 1)
+            };
+
+            const resultado = await academico.matricularLead(
+              payload.lead_id,
+              payload,
+              auth.state.usuario?.id || ''
+            );
+
+            if (!resultado.sucesso) {
+              throw new Error(resultado.erro || 'Erro ao matricular');
+            }
+
+            snackbar.showSuccess('Lead matriculado com sucesso!');
+            fecharModalMatricular();
+            
+            // Recarregar dados
+            await carregarLeads(true);
+            
+            console.log('✅ Matricula concluída');
+          } catch (error) {
+            console.error('❌ Erro ao matricular:', error);
+            snackbar.showError(error.message || 'Erro ao matricular');
+          } finally {
+            salvandoMatricula.value = false;
+          }
+        };
+
+        onMounted(async () => {
+          // ✅ Carrega metadados 1x (cache), depois leads com TTL
+          await carregarCatalogos();
+          await carregarLeads(); // Usa cache se válido
+          // ✅ Carregar catálogos acadêmicos
+          await academico.carregarCatalogos();
+        });
+
+        return {
+          leadsCached, // ✅ Para acessar state.loading na template
+          academico, // ✅ Novo composable
+          modalAberto,
+          leadEditando,
+          modalMatricularAberto, // ✅ Modal matricular
+          leadParaMatricular, // ✅ Lead matricular
+          searchQuery,
+          paginaAtual,
+          itensPorPagina,
+          polos,
+          formatos,
+          statusLista,
+          situacoesLista,
+          leads,
+          formulario,
+          erros,
+          formMatricula, // ✅ Form matricula
+          errosMatricula, // ✅ Erros matricula
+          leadsFiltrando,
+          totalPaginas,
+          leadsPaginados,
+          salvandoLead,
+          salvandoMatricula, // ✅ Para modal
+          actionLoadingLead,
+          statusLabel,
+          situacaoLabel,
+          poloMap,
+          formatoMap,
+          formatosPadrao,
+          formatarTelefone: aplicarMascaraTelefone,
+          formatarDataCurta,
+          badgeStyle,
+          sincronizando, // ✅ Para botão Sincronizar
+          sincronizarAgora, // ✅ Para botão Sincronizar
+          abrirModal,
+          fecharModal,
+          salvarLead,
+          registrarTentativa,
+          registrarContato,
+          marcarNaoAtende,
+          marcarIncorreto,
+          marcarNaoQuer,
+          atualizarSituacao,
+          abrirModalMatricular, // ✅ Matricular
+          fecharModalMatricular, // ✅ Matricular
+          salvarMatricula, // ✅ Matricular
+          atualizarValorTotal, // ✅ Máscara de moeda
+          formatarValorTotal, // ✅ Formatação blur
+          aplicarMascaraCPF, // ✅ Máscara CPF
+          sincronizando,
+          sincronizarAgora
+        };
+      }
+    };
+
+
+    // ============================================
+    // CONFIGURAÇÕES VIEW
+    // ============================================
+    const ConfiguracoesView = {
+      template: `
+        <AppLayout>
+          <!-- Header -->
+          <div style="margin-bottom: 2rem;">
+            <h1 style="color: white; font-size: 1.875rem; font-weight: bold; margin: 0;">Configurações</h1>
+            <p style="color: rgba(255,255,255,0.6); margin-top: 0.5rem; margin-bottom: 0;">Gerencie usuários e tabelas auxiliares do sistema</p>
+          </div>
+
+          <!-- Tabs -->
+          <v-tabs v-model="abaSelecionada" style="margin-bottom: 2rem;">
+            <v-tab value="usuarios" style="color: white;">
+              <v-icon icon="mdi-account-multiple" class="mr-2"></v-icon>
+              Usuários
+            </v-tab>
+            <v-tab value="polos" style="color: white;">
+              <v-icon icon="mdi-map-marker-multiple" class="mr-2"></v-icon>
+              Polos
+            </v-tab>
+          </v-tabs>
+
+          <!-- ABA USUÁRIOS -->
+          <v-window v-model="abaSelecionada">
+            <v-window-item value="usuarios">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                  <p style="font-size: 0.875rem; color: rgba(255,255,255,0.5); margin: 0;">
+                    Total de usuários: {{ usuarios.length }}
+                  </p>
+                </div>
+
+                <div style="overflow-x: auto;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                      <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">ID</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Nome</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Email</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Perfil</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Status</th>
+                        <th style="padding: 1rem; text-align: center; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="user in usuarios" :key="user.id" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; font-size: 0.875rem; color: white; font-family: monospace;">{{ user.id }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem; color: white; font-weight: 500;">{{ user.nome }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.8);">{{ user.email }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem;">
+                          <v-chip 
+                            :label="user.perfil.toUpperCase()"
+                            size="small"
+                            :style="user.perfil === 'admin' 
+                              ? 'background: rgba(220,53,69,0.2); color: rgb(255,120,120); border: 1px solid rgba(220,53,69,0.5);'
+                              : 'background: rgba(87,108,166,0.2); color: rgb(150,180,255); border: 1px solid rgba(87,108,166,0.5);'"
+                            style="border-radius: 9999px;"
+                          ></v-chip>
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.875rem;">
+                          <v-chip 
+                            label="ATIVO"
+                            size="small"
+                            style="background: rgba(40,167,69,0.2); color: rgb(100,220,100); border: 1px solid rgba(40,167,69,0.5); border-radius: 9999px;"
+                          ></v-chip>
+                        </td>
+                        <td style="padding: 1rem; text-align: center;">
+                          <v-btn
+                            icon="mdi-pencil"
+                            size="x-small"
+                            variant="text"
+                            style="color: rgba(255,255,255,0.6); width: 32px; height: 32px;"
+                          ></v-btn>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div v-if="usuarios.length === 0" style="padding: 3rem; text-align: center;">
+                  <v-icon icon="mdi-inbox" size="48" style="color: rgba(255,255,255,0.2); display: block; margin-bottom: 1rem;"></v-icon>
+                  <p style="color: rgba(255,255,255,0.5);">Nenhum usuário encontrado</p>
+                </div>
+              </v-card>
+            </v-window-item>
+
+            <!-- ABA POLOS -->
+            <v-window-item value="polos">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                  <p style="font-size: 0.875rem; color: rgba(255,255,255,0.5); margin: 0;">Total de polos: {{ polos.length }}</p>
+                  <v-btn
+                    @click="abrirModalPolo(null)"
+                    :disabled="salvandoPolo || deletandoPolo"
+                    size="small"
+                    style="background: rgba(255,255,255,0.2); color: white;"
+                  >
+                    <v-icon icon="mdi-plus" class="mr-2"></v-icon>
+                    Novo Polo
+                  </v-btn>
+                </div>
+
+                <div style="overflow-x: auto;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                      <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">ID</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Polo</th>
+                        <th style="padding: 1rem; text-align: center; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="polo in polos" :key="polo.id" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.6); font-family: monospace;">{{ polo.id }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem; color: white; font-weight: 500;">{{ polo.polo }}</td>
+                        <td style="padding: 1rem; text-align: center;">
+                          <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                            <v-btn
+                              icon="mdi-pencil"
+                              size="x-small"
+                              variant="text"
+                              @click="abrirModalPolo(polo)"
+                              :disabled="salvandoPolo || deletandoPolo"
+                              style="color: rgba(255,255,255,0.6); width: 32px; height: 32px;"
+                            ></v-btn>
+                            <v-btn
+                              icon="mdi-trash-can"
+                              size="x-small"
+                              variant="text"
+                              @click="deletarPoloFunc(polo)"
+                              :disabled="salvandoPolo || deletandoPolo"
+                              :loading="deletandoPolo"
+                              style="color: rgba(220,53,69,1); width: 32px; height: 32px;"
+                            ></v-btn>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div v-if="polos.length === 0" style="padding: 3rem; text-align: center;">
+                  <v-icon icon="mdi-inbox" size="48" style="color: rgba(255,255,255,0.2); display: block; margin-bottom: 1rem;"></v-icon>
+                  <p style="color: rgba(255,255,255,0.5);">Nenhum polo encontrado</p>
+                </div>
+              </v-card>
+            </v-window-item>
+          </v-window>
+
+          <!-- Modal Novo/Editar Polo -->
+          <v-dialog v-model="modalPoloAberto" width="500" rounded="xl">
+            <v-card style="background: linear-gradient(135deg, #063096 0%, #042284 100%); border: 1px solid rgba(255,255,255,0.2);" rounded="xl">
+              <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="color: white; font-size: 1.25rem; font-weight: bold; margin: 0;">
+                  {{ poloEditando ? 'Editar Polo' : 'Novo Polo' }}
+                </h2>
+                <v-btn
+                  icon="mdi-close"
+                  variant="text"
+                  size="small"
+                  @click="fecharModalPolo()"
+                  style="color: rgba(255,255,255,0.7);"
+                ></v-btn>
+              </div>
+
+              <div style="padding: 1.5rem;">
+                <label style="color: rgba(255,255,255,0.7); font-size: 0.875rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Nome do Polo *</label>
+                <v-text-field
+                  v-model="formularioPolo.polo"
+                  placeholder="Digite o nome do polo"
+                  variant="outlined"
+                  density="compact"
+                  class="form-field"
+                ></v-text-field>
+              </div>
+
+              <div style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 1rem;">
+                <v-btn
+                  @click="fecharModalPolo()"
+                  variant="outlined"
+                  :disabled="salvandoPolo"
+                  style="flex: 1; color: white; border-color: rgba(255,255,255,0.2);"
+                >
+                  Cancelar
+                </v-btn>
+                <v-btn
+                  @click="salvarPolo()"
+                  :loading="salvandoPolo"
+                  :disabled="salvandoPolo"
+                  style="flex: 1; background: rgba(255,255,255,0.2); color: white;"
+                >
+                  {{ salvandoPolo ? 'Salvando...' : (poloEditando ? 'Salvar' : 'Criar') }}
+                </v-btn>
+              </div>
+            </v-card>
+          </v-dialog>
+        </AppLayout>
+      `,
+      components: { AppLayout },
+      setup() {
+        const abaSelecionada = ref('usuarios');
+        const modalPoloAberto = ref(false);
+        const poloEditando = ref(null);
+        const usuarios = ref([]);
+        const polos = ref([]);
+        const salvandoPolo = ref(false);
+        const deletandoPolo = ref(false);
+
+        const formularioPolo = reactive({
+          polo: ''
+        });
+
+        const carregarUsuarios = async () => {
+          const resultado = await callGAS('listarUsuarios', 'admin');
+          if (resultado.sucesso) {
+            usuarios.value = resultado.dados;
+          }
+        };
+
+        const carregarPolos = async () => {
+          const resultado = await callGAS('listarPolos');
+          if (resultado.sucesso) {
+            polos.value = resultado.dados;
+          }
+        };
+
+        const abrirModalPolo = (polo) => {
+          if (polo) {
+            poloEditando.value = polo;
+            formularioPolo.polo = polo.polo;
+          } else {
+            poloEditando.value = null;
+            formularioPolo.polo = '';
+          }
+          modalPoloAberto.value = true;
+        };
+
+        const fecharModalPolo = () => {
+          modalPoloAberto.value = false;
+          poloEditando.value = null;
+          formularioPolo.polo = '';
+        };
+
+        const salvarPolo = async () => {
+          // Bloqueio de duplo clique
+          if (salvandoPolo.value) {
+            console.warn('Salvamento já em progresso');
+            return;
+          }
+
+          if (!formularioPolo.polo.trim()) {
+            alert('Nome do polo é obrigatório');
+            return;
+          }
+
+          salvandoPolo.value = true;
+
+          try {
+            if (poloEditando.value) {
+              const resultado = await callGAS('atualizarPolo', poloEditando.value.id, formularioPolo.polo);
+              if (resultado.sucesso) {
+                await carregarPolos();
+                fecharModalPolo();
+              } else {
+                alert(resultado.erro);
+              }
+            } else {
+              const resultado = await callGAS('criarPolo', formularioPolo.polo);
+              if (resultado.sucesso) {
+                await carregarPolos();
+                fecharModalPolo();
+              } else {
+                alert(resultado.erro);
+              }
+            }
+          } finally {
+            salvandoPolo.value = false;
+          }
+        };
+
+        const deletarPoloFunc = async (polo) => {
+          // Bloqueio de duplo clique na deleção
+          if (deletandoPolo.value) {
+            console.warn('Deleção já em progresso');
+            return;
+          }
+
+          const modais = useModaisGenerico();
+          modais.abrirConfirmacao({
+            titulo: 'Deletar polo?',
+            mensagem: `Tem certeza que deseja deletar o polo "${polo.polo}"? Esta ação não pode ser desfeita.`,
+            botaoPrimario: 'Deletar',
+            botaoSecundario: 'Cancelar',
+            callback: async () => {
+              deletandoPolo.value = true;
+              try {
+                const resultado = await callGAS('deletarPolo', polo.id);
+                if (resultado.sucesso) {
+                  const snackbar = useSnackbar();
+                  snackbar.showSuccess('Polo deletado com sucesso');
+                  await carregarPolos();
+                } else {
+                  const snackbar = useSnackbar();
+                  snackbar.showError(resultado.erro || 'Erro ao deletar polo');
+                }
+              } catch (error) {
+                const snackbar = useSnackbar();
+                snackbar.showError('Erro ao deletar polo');
+              } finally {
+                deletandoPolo.value = false;
+              }
+            }
+          });
+        };
+
+        onMounted(() => {
+          carregarUsuarios();
+          carregarPolos();
+        });
+
+        return {
+          abaSelecionada,
+          modalPoloAberto,
+          poloEditando,
+          usuarios,
+          polos,
+          formularioPolo,
+          salvandoPolo,
+          deletandoPolo,
+          abrirModalPolo,
+          fecharModalPolo,
+          salvarPolo,
+          deletarPoloFunc
+        };
+      }
+    };
+
+    // ============================================
+    // ACADÊMICO VIEW: ALUNOS, MATRÍCULAS, FINANCEIRO
+    // ============================================
+    const AcademicoView = {
+      template: `
+        <AppLayout>
+          <!-- Header -->
+          <div style="margin-bottom: 2rem;">
+            <h1 style="color: white; font-size: 1.875rem; font-weight: bold; margin: 0;">Gestão Acadêmica</h1>
+            <p style="color: rgba(255,255,255,0.6); margin-top: 0.5rem; margin-bottom: 0;">Gerenciar alunos, matrículas e contratos financeiros</p>
+          </div>
+
+          <!-- Tabs -->
+          <v-tabs v-model="abaSelecionada" style="margin-bottom: 2rem;">
+            <v-tab value="alunos" style="color: white;">
+              <v-icon icon="mdi-account-school" class="mr-2"></v-icon>
+              Alunos
+            </v-tab>
+            <v-tab value="matriculas" style="color: white;">
+              <v-icon icon="mdi-school" class="mr-2"></v-icon>
+              Matrículas
+            </v-tab>
+            <v-tab value="financeiro" style="color: white;">
+              <v-icon icon="mdi-cash-multiple" class="mr-2"></v-icon>
+              Financeiro
+            </v-tab>
+          </v-tabs>
+
+          <!-- CONTEÚDO DAS ABAS -->
+          <v-window v-model="abaSelecionada">
+            <!-- ABA ALUNOS -->
+            <v-window-item value="alunos">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                  <h2 style="color: white; font-size: 1.125rem; font-weight: bold; margin: 0;">Alunos Cadastrados</h2>
+                  <v-btn 
+                    @click="carregarAlunosAgora()"
+                    :loading="academico?.state?.loading"
+                    rounded="xl"
+                    size="small"
+                    style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);"
+                    elevation="0"
+                  >
+                    <v-icon icon="mdi-refresh" class="mr-2"></v-icon>
+                    Recarregar
+                  </v-btn>
+                </div>
+
+                <!-- Table Alunos -->
+                <div style="overflow-x: auto;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                      <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Nome</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Data Matrícula</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">CPF</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Telefone</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Email</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="aluno in academico?.alunos?.value || []" :key="aluno.id" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; color: white; text-transform: uppercase;">{{ aluno.nome }}</td>
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8); font-size: 0.875rem;">{{ formatarDataBR(aluno.criado_em || aluno.created_at) || '—' }}</td>
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8); font-family: monospace; font-size: 0.875rem;">{{ formatarCPF(aluno.cpf) || '<span style="opacity:0.4;">—</span>' }}</td>
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8);"><div style="display: flex; align-items: center; gap: 0.5rem;"><v-icon icon="mdi-whatsapp" size="18" style="color: #25D366;"></v-icon><span style="font-family: monospace;">{{ formatarTelefoneBR(aluno.telefone) || '—' }}</span></div></td>
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8); font-size: 0.875rem;">{{ aluno.email || '<span style="opacity:0.4;">—</span>' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Empty State -->
+                <div v-if="!academico?.alunos?.value?.length && !academico?.state?.loading" style="padding: 3rem; text-align: center;">
+                  <v-icon icon="mdi-inbox" size="48" style="color: rgba(255,255,255,0.2); display: block; margin-bottom: 1rem;"></v-icon>
+                  <p style="color: rgba(255,255,255,0.5);">Nenhum aluno cadastrado</p>
+                </div>
+
+                <!-- Loading State -->
+                <div v-if="academico?.state?.loading" style="padding: 2rem; text-align: center;">
+                  <v-progress-circular indeterminate color="white" size="32"></v-progress-circular>
+                </div>
+              </v-card>
+            </v-window-item>
+
+            <!-- ABA MATRÍCULAS -->
+            <v-window-item value="matriculas">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                  <h2 style="color: white; font-size: 1.125rem; font-weight: bold; margin: 0;">Matrículas Ativas</h2>
+                  <v-btn 
+                    @click="carregarMatriculasAgora()"
+                    :loading="academico?.state?.loading"
+                    rounded="xl"
+                    size="small"
+                    style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);"
+                    elevation="0"
+                  >
+                    <v-icon icon="mdi-refresh" class="mr-2"></v-icon>
+                    Recarregar
+                  </v-btn>
+                </div>
+
+                <!-- Table Matrículas -->
+                <div style="overflow-x: auto;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                      <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Aluno ID</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Modalidade</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Série</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Status</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Data Início</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="mat in academico?.matriculas?.value || []" :key="mat.id" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8); font-family: monospace; font-size: 0.875rem;">{{ mat.aluno_id?.substring(0, 8) }}...</td>
+                        <td style="padding: 1rem; color: white; text-transform: uppercase;">{{ mat.modalidade }}</td>
+                        <td style="padding: 1rem; color: white;">{{ mat.serie }}º ano</td>
+                        <td style="padding: 1rem;">
+                          <v-chip 
+                            :label="mat.status" 
+                            size="small" 
+                            :style="mat.status === 'ATIVA' ? 'background: rgba(40, 167, 69, 0.2); color: rgb(100, 220, 100);' : 'background: rgba(255, 193, 7, 0.2); color: rgb(255, 215, 100);'"
+                            style="border: 1px solid; border-radius: 9999px; text-transform: uppercase;"
+                          ></v-chip>
+                        </td>
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8); font-size: 0.875rem;">{{ new Date(mat.data_inicio).toLocaleDateString('pt-BR') }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Empty State -->
+                <div v-if="!academico?.matriculas?.value?.length && !academico?.state?.loading" style="padding: 3rem; text-align: center;">
+                  <v-icon icon="mdi-inbox" size="48" style="color: rgba(255,255,255,0.2); display: block; margin-bottom: 1rem;"></v-icon>
+                  <p style="color: rgba(255,255,255,0.5);">Nenhuma matrícula cadastrada</p>
+                </div>
+
+                <!-- Loading State -->
+                <div v-if="academico?.state?.loading" style="padding: 2rem; text-align: center;">
+                  <v-progress-circular indeterminate color="white" size="32"></v-progress-circular>
+                </div>
+              </v-card>
+            </v-window-item>
+
+            <!-- ABA FINANCEIRO -->
+            <v-window-item value="financeiro">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                  <h2 style="color: white; font-size: 1.125rem; font-weight: bold; margin: 0;">Contratos Financeiros</h2>
+                  <v-btn 
+                    @click="carregarContratosAgora()"
+                    :loading="academico?.state?.loading"
+                    rounded="xl"
+                    size="small"
+                    style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);"
+                    elevation="0"
+                  >
+                    <v-icon icon="mdi-refresh" class="mr-2"></v-icon>
+                    Recarregar
+                  </v-btn>
+                </div>
+
+                <!-- Table Contratos -->
+                <div style="overflow-x: auto;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                      <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Matrícula ID</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Valor Total</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Forma Pagamento</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="contrato in academico?.contratos?.value || []" :key="contrato.id" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8); font-family: monospace; font-size: 0.875rem;">{{ contrato.matricula_id?.substring(0, 8) }}...</td>
+                        <td style="padding: 1rem; color: white; font-weight: 500;">R$ {{ contrato.valor_total?.toFixed(2) }}</td>
+                        <td style="padding: 1rem; color: rgba(255,255,255,0.8); text-transform: uppercase;">{{ contrato.forma_pagamento }}</td>
+                        <td style="padding: 1rem;">
+                          <v-chip 
+                            :label="contrato.status" 
+                            size="small"
+                            style="background: rgba(6, 48, 150, 0.2); color: rgb(100, 150, 255); border: 1px solid rgba(6, 48, 150, 0.5); border-radius: 9999px; text-transform: uppercase;"
+                          ></v-chip>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Empty State -->
+                <div v-if="!academico?.contratos?.value?.length && !academico?.state?.loading" style="padding: 3rem; text-align: center;">
+                  <v-icon icon="mdi-inbox" size="48" style="color: rgba(255,255,255,0.2); display: block; margin-bottom: 1rem;"></v-icon>
+                  <p style="color: rgba(255,255,255,0.5);">Nenhum contrato cadastrado</p>
+                </div>
+
+                <!-- Loading State -->
+                <div v-if="academico?.state?.loading" style="padding: 2rem; text-align: center;">
+                  <v-progress-circular indeterminate color="white" size="32"></v-progress-circular>
+                </div>
+              </v-card>
+            </v-window-item>
+          </v-window>
+        </AppLayout>
+      `,
+      components: { AppLayout },
+      setup() {
+        const abaSelecionada = ref('alunos');
+        const academico = useAcademico();
+
+        // ✅ Controle de tabs já carregadas (lazy loading)
+        const tabsCarregadas = reactive({
+          alunos: false,
+          matriculas: false,
+          financeiro: false
+        });
+
+        const carregarAlunosAgora = async () => {
+          await academico.carregarAlunos(true);
+        };
+
+        const carregarMatriculasAgora = async () => {
+          await academico.carregarMatriculas(true);
+        };
+
+        const carregarContratosAgora = async () => {
+          await academico.carregarContratos(true);
+        };
+
+        // ✅ LAZY LOADING: Carregar dados da tab quando selecionada pela primeira vez
+        watch(abaSelecionada, async (novaTab) => {
+          if (novaTab === 'matriculas' && !tabsCarregadas.matriculas) {
+            tabsCarregadas.matriculas = true;
+            await academico.carregarMatriculas();
+          } else if (novaTab === 'financeiro' && !tabsCarregadas.financeiro) {
+            tabsCarregadas.financeiro = true;
+            await academico.carregarContratos();
+          }
+        });
+
+        onMounted(async () => {
+          // Carregar catálogos 1x
+          await academico.carregarCatalogos();
+          // Carregar apenas a tab inicial (Alunos)
+          tabsCarregadas.alunos = true;
+          await academico.carregarAlunos();
+        });
+
+        return {
+          abaSelecionada,
+          academico,
+          formatarCPF,
+          formatarTelefoneBR,
+          formatarDataBR,
+          carregarAlunosAgora,
+          carregarMatriculasAgora,
+          carregarContratosAgora
+        };
+      }
+    };
+
+    // ============================================
+    // VIEW: FINANCEIRO (Contratos e Parcelas)
+    // ============================================
+    const FinanceiroView = {
+      template: `
+        <AppLayout>
+          <!-- Header -->
+          <div style="margin-bottom: 2rem;">
+            <h1 style="color: white; font-size: 1.875rem; font-weight: bold; margin: 0;">Gestão Financeira</h1>
+            <p style="color: rgba(255,255,255,0.6); margin-top: 0.5rem; margin-bottom: 0;">Gerenciar contratos e parcelas de pagamento</p>
+          </div>
+
+          <!-- Tabs -->
+          <v-tabs v-model="abaSelecionada" style="margin-bottom: 2rem;">
+            <v-tab value="contratos" style="color: white;">
+              <v-icon icon="mdi-file-contract" class="mr-2"></v-icon>
+              Contratos
+            </v-tab>
+            <v-tab value="parcelas" style="color: white;">
+              <v-icon icon="mdi-receipt" class="mr-2"></v-icon>
+              Parcelas
+            </v-tab>
+          </v-tabs>
+
+          <!-- CONTEÚDO DAS ABAS -->
+          <v-window v-model="abaSelecionada">
+            <!-- ABA CONTRATOS -->
+            <v-window-item value="contratos">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                  <h2 style="color: white; font-size: 1.125rem; font-weight: bold; margin: 0;">Contratos Financeiros</h2>
+                  <v-btn 
+                    @click="carregarContratosAgora()"
+                    :loading="academico?.state?.loading"
+                    rounded="xl"
+                    size="small"
+                    style="background: rgba(255,255,255,0.2); color: white;"
+                  >
+                    <v-icon icon="mdi-refresh" class="mr-2"></v-icon>
+                    Atualizar
+                  </v-btn>
+                </div>
+                <div style="overflow-x: auto;">
+                  <div v-if="academico?.state?.loading" style="padding: 2rem; text-align: center; color: rgba(255,255,255,0.5);">
+                    <v-progress-circular indeterminate color="white"></v-progress-circular>
+                  </div>
+                  <div v-else-if="(academico?.state?.contratos || []).length === 0" style="padding: 2rem; text-align: center; color: rgba(255,255,255,0.5);">
+                    <p>Nenhum contrato encontrado</p>
+                  </div>
+                  <table v-else style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                      <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">ID</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Matrícula</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Valor Total</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Parcelas</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase;">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="contrato in academico?.state?.contratos" :key="contrato.id" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; font-size: 0.875rem; color: white; max-width: 100px; overflow: hidden; text-overflow: ellipsis;">{{ contrato.id?.substring(0, 8) }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.8);">{{ contrato.matricula_id?.substring(0, 8) }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.8);">R$ {{ Number(contrato.valor_total || 0).toFixed(2) }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem; color: rgba(255,255,255,0.8);">{{ contrato.quantidade_parcelas }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem;">
+                          <v-chip
+                            :label="contrato.status || '—'"
+                            size="small"
+                            :style="contrato.status === 'ATIVO' ? 'background: rgba(40, 167, 69, 0.2); color: rgb(100, 220, 100);' : 'background: rgba(255, 193, 7, 0.2); color: rgb(255, 215, 100);'"
+                            style="border: 1px solid; border-radius: 9999px;"
+                          ></v-chip>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </v-card>
+            </v-window-item>
+
+            <!-- ABA PARCELAS -->
+            <v-window-item value="parcelas">
+              <v-card rounded="xl" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="padding: 1.5rem; text-align: center; color: rgba(255,255,255,0.6);">
+                  <v-icon icon="mdi-calendar-clock" size="48" style="opacity: 0.3;"></v-icon>
+                  <p style="margin-top: 1rem;">Visualização de parcelas em breve</p>
+                </div>
+              </v-card>
+            </v-window-item>
+          </v-window>
+        </AppLayout>
+      `,
+      components: { AppLayout },
+      setup() {
+        const academico = useAcademico();
+        const abaSelecionada = ref('contratos');
+
+        const carregarContratosAgora = async () => {
+          await academico.carregarContratos(true);
+        };
+
+        onMounted(async () => {
+          await academico.carregarCatalogos();
+          await academico.carregarContratos();
+        });
+
+        return {
+          abaSelecionada,
+          academico,
+          carregarContratosAgora
+        };
+      }
+    };
+
+    // ============================================
+    // ROUTER
+    // ============================================
+    const PlaceholderView = (titulo) => ({
+      template: `
+        <AppLayout>
+          <v-card rounded="xl" class="pa-8 text-center" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+            <v-card-title class="text-white text-h4">{{ titulo }}</v-card-title>
+            <v-card-text class="text-white/60">Seção em construção...</v-card-text>
+          </v-card>
+        </AppLayout>
+      `,
+      components: { AppLayout },
+      setup() {
+        return { titulo };
+      }
+    });
+
+    const routes = [
+      { path: '/login', name: 'Login', component: LoginView, meta: { public: true } },
+      { path: '/', redirect: '/dashboard' },
+      { path: '/dashboard', name: 'Dashboard', component: DashboardView },
+      { path: '/leads', name: 'Leads', component: LeadsView },
+      { path: '/academico', name: 'Academico', component: AcademicoView },
+      { path: '/financeiro', name: 'Financeiro', component: FinanceiroView },
+      { path: '/pessoal', name: 'Pessoal', component: PlaceholderView('Gestão de Pessoal') },
+      { path: '/relatorios', name: 'Relatorios', component: PlaceholderView('Relatórios') },
+      { path: '/configuracoes', name: 'Configuracoes', component: ConfiguracoesView },
+      { path: '/:pathMatch(.*)*', redirect: '/dashboard' }
+    ];
+
+    const router = createRouter({
+      history: createWebHashHistory(),
+      routes
+    });
+
+    router.beforeEach((to, from, next) => {
+      const usuarioLogado = localStorage.getItem('usuario_logado');
+      const auth = useAuth();
+      
+      // Se é rota pública, deixa passar
+      if (to.meta.public) {
+        next();
+        return;
+      }
+      
+      // Se não está logado, redireciona para login
+      if (!usuarioLogado) {
+        next('/login');
+        return;
+      }
+      
+      // Se está logado e tentando acessar login, redireciona para dashboard
+      if (to.path === '/login' && usuarioLogado) {
+        next('/dashboard');
+        return;
+      }
+      
+      // Verificar permissões se o usuário for consultor
+      const usuario = JSON.parse(usuarioLogado);
+      const rotasComPermissao = {
+        '/dashboard': 'dashboard',
+        '/leads': 'leads',
+        '/pessoal': 'pessoal',
+        '/financeiro': 'financeiro',
+        '/relatorios': 'relatorios',
+        '/configuracoes': 'configuracoes'
+      };
+      
+      const paginaRequerida = rotasComPermissao[to.path];
+      if (paginaRequerida && usuario.perfil !== 'admin') {
+        if (!usuario.permissoes || !usuario.permissoes.includes(paginaRequerida)) {
+          // Redirecionar para primeira página com permissão ou dashboard
+          next('/dashboard');
+          return;
+        }
+      }
+      
+      next();
+    });
+
+    // ============================================
+    // VUETIFY
+    // ============================================
+    const vuetify = createVuetify({
+      theme: {
+        defaultTheme: 'light',
+        themes: {
+          light: {
+            dark: false,
+            colors: {
+              primary: '#063096',
+              secondary: '#7c96c3',
+              accent: '#042284',
+              info: '#576ca6',
+              success: '#28a745',
+              warning: '#ffc107',
+              error: '#dc3545',
+              background: '#f0f2f5',
+              surface: '#ffffff'
+            }
+          }
+        }
+      },
+      defaults: {
+        VBtn: { rounded: 'xl', elevation: 2, style: [{ textTransform: 'none' }] },
+        VCard: { rounded: 'xl', elevation: 3 },
+        VTextField: { rounded: 'lg', variant: 'outlined' },
+        VSelect: { rounded: 'lg', variant: 'outlined' },
+        VTextarea: { rounded: 'lg', variant: 'outlined' },
+        VDialog: { rounded: 'xl' },
+        VNavigationDrawer: { rounded: 'xl' },
+        VSheet: { rounded: 'lg' },
+        VChip: { rounded: 'pill' },
+        VListItem: { rounded: 'xl' }
+      }
+    });
+
+    // ============================================
+    // INIT APP
+    // ============================================
+    const app = createApp({
+      template: `
+        <!-- Snackbar Global -->
+        <v-snackbar
+          v-model="snackbarState.visible"
+          :color="snackbarState.color"
+          :timeout="snackbarState.timeout"
+          rounded="pill"
+          location="top"
+        >
+          {{ snackbarState.message }}
+          <template v-slot:actions>
+            <v-btn variant="text" @click="snackbarState.visible = false">Fechar</v-btn>
+          </template>
+        </v-snackbar>
+        
+        <!-- Modais Genéricos -->
+        <ModalConfirmacao />
+        <ModalObservacao />
+        <ModalSelecao />
+        
+        <!-- Router -->
+        <router-view />
+      `,
+      components: { ModalConfirmacao, ModalObservacao, ModalSelecao },
+      setup() {
+        const auth = useAuth();
+        onMounted(() => {
+          auth.verificarSessao();
+        });
+        return { snackbarState };
+      }
+    });
+
+    app.use(router);
+    app.use(vuetify);
+    app.mount('#app');
+  </script>
+</body>
+</html>
